@@ -1,0 +1,65 @@
+package proyecto_isw.controller;
+
+import proyecto_isw.model.Alumno;
+import proyecto_isw.repository.AlumnoRepository;
+
+import jakarta.servlet.http.HttpSession;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+public class AuthController {
+
+    @Autowired
+    private AlumnoRepository alumnoRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    // Definir la ruta de acceso principal
+    @GetMapping("/")
+    public String root() {
+        return "redirect:/login";
+    }
+
+    // Mostrar la página de inicio de sesión
+    @GetMapping("/login")
+    public String loginPage() {
+        return "login";
+    }
+
+    // Iniciar sesión 
+    @PostMapping("/login")
+    public String login(@RequestParam String usuario, @RequestParam String password, HttpSession session, Model model) {
+
+        // Buscar al alumno en la base de datos mediante su nombre de usuario
+        Alumno alumno = alumnoRepository.findByUsername(usuario);
+        if (alumno != null && passwordEncoder.matches(password, alumno.getPassword())) {
+            session.setAttribute("usuario", alumno); 
+            session.setAttribute("rol", "ALUMNO");
+            return "redirect:/alumno/inicio";
+        } 
+        // Mostrar un mensaje de error si los datos ingresados son incorrectos 
+        model.addAttribute("error", "Usuario o contraseña incorrectos");
+        return "login";
+    }
+
+    // Cerrar sesión
+    @PostMapping("/logout")
+    public String logout(HttpSession session, RedirectAttributes redirectAttributes) {
+
+        // Destruye la sesión actual y borra los datos del usuario
+        session.invalidate(); 
+
+        // Mostrar un mensaje de confirmación al cerrar la sesión correctamente
+        redirectAttributes.addFlashAttribute("success", "Has cerrado sesión correctamente.");
+        return "redirect:/login";
+    }
+}

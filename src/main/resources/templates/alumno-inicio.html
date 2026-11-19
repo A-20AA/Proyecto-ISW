@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Página Principal del Alumno</title>
+</head>
+<body>
+    <h1>Bienvenido</h1>
+
+    <h2>Información del alumno</h2>
+
+    <p>Nombre: <span th:text="${alumno.nombre}"></span></p>
+    <p>Apellidos: <span th:text="${alumno.apellidos}"></span></p>
+    <p>Nombre de usuario: <span th:text="${alumno.username}"></span></p>
+    <p>Boleta: <span th:text="${alumno.boleta}"></span></p>
+    <p>Carrera: <span th:text="${alumno.carrera}"></span></p>
+    <p>Correo electrónico: <span th:text="${alumno.correo}"></span></p>
+    <p>Teléfono: <span th:text="${alumno.telefono}"></span></p>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Cerrar sesión</button>
+    </form>
+</body>
+</html>
