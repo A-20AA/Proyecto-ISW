@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes ESCOM · Plataforma de Gestión Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/index.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" />
+</head>
+<body>
+    <canvas id="network-sphere"></canvas>
+    <div class="ambient-vignette"></div>
+
+    <header class="navbar-wrapper">
+        <nav class="floating-nav">
+            <a href="#inicio" class="nav-brand">
+                <span class="brand-dot"></span>
+                <span>Reportes <strong>ESCOM</strong></span>
+            </a>
+
+            <ul class="nav-links">
+                <li><a href="#que-es">¿Qué es?</a></li>
+                <li><a href="#flujo">Flujo de Trabajo</a></li>
+                <li><a href="#roles">Roles</a></li>
+            </ul>
+
+            <div class="nav-actions">
+                <button type="button" id="theme-toggle" class="theme-btn" aria-label="Cambiar modo de color">
+                    <span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
+                </button>
+
+                <a th:href="@{/login}" class="btn-nav-login smooth-nav">
+                    <span>Iniciar sesión</span>
+                    <span class="pill-arrow">
+                        <span class="material-symbols-outlined">arrow_outward</span>
+                    </span>
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main id="inicio" class="hero-section">
+        <div class="hero-content">
+            <div class="hero-badge reveal-up">
+                <span class="live-ping"></span>
+                <span>Instituto Politécnico Nacional · ESCOM</span>
+            </div>
+
+            <h1 class="hero-title reveal-up delay-1">
+                Transforma los problemas<br>
+                de tu escuela en <span class="text-gradient">soluciones reales.</span>
+            </h1>
+
+            <p class="hero-description reveal-up delay-2">
+                Plataforma centralizada para reportar fallas de infraestructura, laboratorios, conectividad y servicios en la ESCOM. Respalda las prioridades de tu comunidad y da seguimiento transparente hasta su resolución.
+            </p>
+
+            <div class="hero-cta-group reveal-up delay-3">
+                <a th:href="@{/login}" class="btn-hero-primary smooth-nav">
+                    <span>Iniciar sesión</span>
+                    <span class="cta-circle">
+                        <span class="material-symbols-outlined">arrow_forward</span>
+                    </span>
+                </a>
+
+                <a th:href="@{/alumno/registro}" class="btn-hero-secondary">
+                    <span class="material-symbols-outlined">person_add</span>
+                    <span>Crear cuenta</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-bottom-bar reveal-up delay-3">
+            <div class="stat-item">
+                <strong>100%</strong>
+                <span>Trazabilidad en vivo</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="supported-areas">
+                <span class="areas-label">Áreas cubiertas:</span>
+                <div class="area-icons">
+                    <span class="area-chip" title="Laboratorios y Tecnología">
+                        <span class="material-symbols-outlined">computer</span>
+                    </span>
+                    <span class="area-chip" title="Conectividad y Redes">
+                        <span class="material-symbols-outlined">wifi</span>
+                    </span>
+                    <span class="area-chip" title="Infraestructura y Aulas">
+                        <span class="material-symbols-outlined">apartment</span>
+                    </span>
+                    <span class="area-chip" title="Cafetería y Áreas Comunes">
+                        <span class="material-symbols-outlined">restaurant</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <section id="que-es" class="content-section">
+        <div class="section-header reveal-on-scroll">
+            <span class="section-kicker">PROPÓSITO DEL SISTEMA</span>
+            <h2>Una comunidad conectada para mejorar la ESCOM</h2>
+            <p>De reportes aislados a una gestión transparente impulsada por los propios estudiantes y departamentos.</p>
+        </div>
+
+        <div class="features-grid">
+            <article class="glass-card reveal-on-scroll">
+                <div class="card-icon">
+                    <span class="material-symbols-outlined">add_a_photo</span>
+                </div>
+                <h3>Reportes con Evidencia</h3>
+                <p>Documenta cualquier falla en aulas, laboratorios o servicios adjuntando fotografías, ubicación exacta y visibilidad pública o privada.</p>
+            </article>
+
+            <article class="glass-card reveal-on-scroll">
+                <div class="card-icon">
+                    <span class="material-symbols-outlined">thumbs_up_down</span>
+                </div>
+                <h3>Priorización Democrática</h3>
+                <p>La comunidad vota a favor o en contra y comenta en el feed público para posicionar automáticamente los problemas más urgentes.</p>
+            </article>
+
+            <article class="glass-card reveal-on-scroll">
+                <div class="card-icon">
+                    <span class="material-symbols-outlined">track_changes</span>
+                </div>
+                <h3>Seguimiento Transparente</h3>
+                <p>Visualiza en tiempo real cuando tu reporte pasa de <strong>Pendiente</strong> a <strong>Asignado</strong> y finalmente a <strong>Resuelto</strong> por el área encargada.</p>
+            </article>
+        </div>
+    </section>
+
+    <section id="flujo" class="content-section">
+        <div class="section-header reveal-on-scroll">
+            <span class="section-kicker">CICLO DE VIDA DE UNA INCIDENCIA</span>
+            <h2>Del reporte a la solución en 5 etapas</h2>
+        </div>
+
+        <div class="timeline-track">
+            <div class="timeline-step reveal-on-scroll">
+                <span class="step-num">01</span>
+                <h4>Detección y Registro</h4>
+                <p>El alumno reporta la falla con foto y ubicación. El ticket inicia en estado <strong>PENDIENTE</strong>.</p>
+            </div>
+            <div class="timeline-step reveal-on-scroll">
+                <span class="step-num">02</span>
+                <h4>Respaldo Comunitario</h4>
+                <p>Si es público, otros alumnos votan y comentan para elevar su urgencia en el feed.</p>
+            </div>
+            <div class="timeline-step reveal-on-scroll">
+                <span class="step-num">03</span>
+                <h4>Moderación y Delegación</h4>
+                <p>El Administrador valida el reporte y lo asigna al departamento responsable (<strong>ASIGNADO</strong>).</p>
+            </div>
+            <div class="timeline-step reveal-on-scroll">
+                <span class="step-num">04</span>
+                <h4>Diagnóstico y Atención</h4>
+                <p>El departamento comunica avances técnicos y refacciones mediante comentarios oficiales.</p>
+            </div>
+            <div class="timeline-step reveal-on-scroll">
+                <span class="step-num">05</span>
+                <h4>Cierre Técnico</h4>
+                <p>Reparada la falla, el ticket pasa a <strong>RESUELTO</strong> y se archiva en el histórico.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="roles" class="content-section">
+        <div class="section-header reveal-on-scroll">
+            <span class="section-kicker">ECOSISTEMA DE USUARIOS</span>
+            <h2>Diseñado para cada actor de la institución</h2>
+        </div>
+
+        <div class="roles-grid">
+            <div class="role-card reveal-on-scroll">
+                <div class="role-top">
+                    <span class="role-badge">Alumno</span>
+                    <span class="material-symbols-outlined">school</span>
+                </div>
+                <h3>Reporta, vota y da seguimiento</h3>
+                <ul>
+                    <li>Creación de reportes públicos o privados con evidencia.</li>
+                    <li>Interacción y votación en el muro comunitario.</li>
+                    <li>Historial personal de incidencias creadas.</li>
+                </ul>
+            </div>
+
+            <div class="role-card reveal-on-scroll">
+                <div class="role-top">
+                    <span class="role-badge">Administrador</span>
+                    <span class="material-symbols-outlined">admin_panel_settings</span>
+                </div>
+                <h3>Modera y delega responsabilidades</h3>
+                <ul>
+                    <li>Tabla maestra con filtros avanzados de reportes.</li>
+                    <li>Asignación directa a departamentos responsables.</li>
+                    <li>Moderación de contenido y gestión de usuarios.</li>
+                </ul>
+            </div>
+
+            <div class="role-card reveal-on-scroll">
+                <div class="role-top">
+                    <span class="role-badge">Departamento</span>
+                    <span class="material-symbols-outlined">engineering</span>
+                </div>
+                <h3>Atiende y resuelve incidencias</h3>
+                <ul>
+                    <li>Bandeja exclusiva de tickets asignados al área.</li>
+                    <li>Canal directo de comentarios sobre avances físicos.</li>
+                    <li>Cierre oficial de reportes como Resueltos.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer">
+        <p><strong>Reportes ESCOM</strong> · Proyecto de Ingeniería de Software · IPN</p>
+        <div class="footer-links">
+            <a th:href="@{/login}" class="smooth-nav">Iniciar sesión</a>
+            <span>•</span>
+            <a th:href="@{/alumno/registro}">Registrarse</a>
+        </div>
+    </footer>
+
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+
+        function applyTheme(mode) {
+            const isDark = mode === 'dark';
+            document.body.classList.toggle('dark-mode', isDark);
+            themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+            localStorage.setItem('theme', mode);
+        }
+
+        applyTheme(localStorage.getItem('theme') || 'light');
+
+        themeToggle.addEventListener('click', () => {
+            applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
+        });
+
+        // Transición suave al cambiar de página
+        document.querySelectorAll('.smooth-nav').forEach(link => {
+            link.addEventListener('click', (e) => {
+                const href = link.getAttribute('href');
+                if (!href || e.metaKey || e.ctrlKey || e.shiftKey) return;
+                e.preventDefault();
+                document.body.classList.add('page-leaving');
+                setTimeout(() => {
+                    window.location.href = href;
+                }, 260);
+            });
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+
+        const canvas = document.getElementById('network-sphere');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+        let mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.targetX = (e.clientX / width - 0.5) * 1.2;
+            mouse.targetY = (e.clientY / height - 0.5) * 1.2;
+        });
+
+        function initSphere() {
+            particles = [];
+            const outerCount = window.innerWidth < 600 ? 75 : 130;
+            const innerCount = window.innerWidth < 600 ? 35 : 60;
+
+            for (let i = 0; i < outerCount; i++) {
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos((Math.random() * 2) - 1);
+                particles.push({ theta, phi, radiusFactor: 1, size: Math.random() * 1.8 + 1 });
+            }
+            for (let i = 0; i < innerCount; i++) {
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos((Math.random() * 2) - 1);
+                particles.push({ theta, phi, radiusFactor: 0.52, size: Math.random() * 1.5 + 0.8 });
+            }
+        }
+        initSphere();
+
+        let angleY = 0;
+        let angleX = 0.25;
+
+        function renderSphere() {
+            ctx.clearRect(0, 0, width, height);
+
+            const isDark = document.body.classList.contains('dark-mode');
+            const nodeColor = isDark ? '89, 185, 198' : '43, 49, 63';
+            const lineColor = '89, 185, 198';
+
+            mouse.x += (mouse.targetX - mouse.x) * 0.05;
+            mouse.y += (mouse.targetY - mouse.y) * 0.05;
+            angleY += 0.0028 + mouse.x * 0.01;
+            const currentAngleX = angleX + mouse.y * 0.35;
+
+            const baseRadius = Math.min(width, height) * (window.innerWidth < 600 ? 0.36 : 0.33);
+            const centerX = width * (window.innerWidth < 768 ? 0.5 : 0.58);
+            const centerY = height * 0.46;
+
+            const projected = particles.map(p => {
+                const r = baseRadius * p.radiusFactor;
+                const t = p.theta + angleY * (p.radiusFactor === 1 ? 1 : -1.4);
+                let x = r * Math.sin(p.phi) * Math.cos(t);
+                let y = r * Math.cos(p.phi);
+                let z = r * Math.sin(p.phi) * Math.sin(t);
+
+                const yRot = y * Math.cos(currentAngleX) - z * Math.sin(currentAngleX);
+                const zRot = y * Math.sin(currentAngleX) + z * Math.cos(currentAngleX);
+
+                const scale = 600 / (600 + zRot);
+                return {
+                    x: centerX + x * scale,
+                    y: centerY + yRot * scale,
+                    z: zRot,
+                    scale,
+                    size: p.size,
+                    layer: p.radiusFactor
+                };
+            });
+
+            for (let i = 0; i < projected.length; i++) {
+                for (let j = i + 1; j < projected.length; j++) {
+                    if (projected[i].layer !== projected[j].layer) continue;
+                    const dx = projected[i].x - projected[j].x;
+                    const dy = projected[i].y - projected[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    const maxDist = projected[i].layer === 1 ? 75 : 52;
+
+                    if (dist < maxDist) {
+                        const alpha = (1 - dist / maxDist) * (isDark ? 0.32 : 0.42);
+                        ctx.strokeStyle = `rgba(${lineColor}, ${alpha})`;
+                        ctx.lineWidth = 0.9;
+                        ctx.beginPath();
+                        ctx.moveTo(projected[i].x, projected[i].y);
+                        ctx.lineTo(projected[j].x, projected[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            projected.forEach(pt => {
+                const alpha = Math.max(0.15, Math.min(0.95, (pt.scale - 0.5) * 1.4));
+                ctx.fillStyle = `rgba(${nodeColor}, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size * pt.scale, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(renderSphere);
+        }
+        renderSphere();
+    </script>
+</body>
+</html>

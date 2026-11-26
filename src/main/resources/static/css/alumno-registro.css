@@ -1,0 +1,568 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --bg-primary: #D2DEE3;
+    --bg-card: rgba(248, 251, 252, 0.56);
+    --bg-section: rgba(255, 255, 255, 0.42);
+    --bg-input: rgba(230, 238, 242, 0.78);
+    --text-main: #2B313F;
+    --text-muted: #465366;
+    --accent: #59B9C6;
+    --accent-strong: #3B9BA8;
+    --dark-surface: #2B313F;
+    --border-subtle: rgba(43, 49, 63, 0.12);
+    --shadow-card: 0 28px 60px -15px rgba(43, 49, 63, 0.18);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --container-width: 50vw;
+}
+
+body.dark-mode {
+    --bg-primary: #171B24;
+    --bg-card: rgba(43, 49, 63, 0.58);
+    --bg-section: rgba(29, 34, 45, 0.44);
+    --bg-input: rgba(30, 35, 46, 0.78);
+    --text-main: #E7EFF2;
+    --text-muted: #A4B2C2;
+    --accent: #59B9C6;
+    --accent-strong: #73CEDB;
+    --dark-surface: #12161E;
+    --border-subtle: rgba(210, 222, 227, 0.14);
+    --shadow-card: 0 32px 65px -14px rgba(0, 0, 0, 0.55);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background-color 0.4s var(--ease), color 0.4s var(--ease);
+}
+
+#network-sphere {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.ambient-vignette {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 45%, var(--bg-primary) 98%);
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.42;
+}
+
+/* ========================================================
+   BARRA SUPERIOR AL 77%
+   ======================================================== */
+.navbar-wrapper {
+    position: relative;
+    z-index: 20;
+    padding: 1.25rem 0 0;
+    display: flex;
+    justify-content: center;
+}
+
+.floating-nav {
+    width: var(--container-width);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.nav-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    color: var(--text-main);
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.brand-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 14px var(--accent);
+}
+
+.nav-brand strong {
+    font-weight: 800;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.theme-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.theme-btn:hover {
+    border-color: var(--accent);
+    transform: rotate(15deg);
+}
+
+/* Mismo estilo de botón que el index */
+.btn-nav-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #171B24;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 0.4rem 1.15rem 0.4rem 0.45rem;
+    font-size: 0.86rem;
+    font-weight: 800;
+    box-shadow: 0 8px 22px rgba(89, 185, 198, 0.35);
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.back-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #2B313F;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s var(--ease);
+}
+
+.back-circle .material-symbols-outlined {
+    font-size: 16px;
+}
+
+.btn-nav-back:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(89, 185, 198, 0.45);
+}
+
+.btn-nav-back:hover .back-circle {
+    transform: translateX(-2px);
+}
+
+/* ========================================================
+   CONTENEDOR DE REGISTRO CENTRADO AL 77%
+   ======================================================== */
+.register-wrapper {
+    position: relative;
+    z-index: 10;
+    width: var(--container-width);
+    margin: 1.5rem auto 3rem;
+    animation: slideUp 0.7s var(--ease) both;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.register-card {
+    width: 100%;
+    background: var(--bg-card);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 30px;
+    padding: clamp(1.6rem, 4vw, 2.75rem);
+    box-shadow: var(--shadow-card);
+}
+
+.card-header {
+    margin-bottom: 2rem;
+}
+
+.header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-input);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 0.85rem;
+}
+
+.live-ping {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(89, 185, 198, 0.28);
+}
+
+.card-header h1 {
+    font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.45rem;
+}
+
+.card-header p {
+    font-size: 0.94rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    max-width: 620px;
+}
+
+.alert-error {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.9rem 1.1rem;
+    border-radius: 15px;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #DC2626;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+}
+
+body.dark-mode .alert-error {
+    color: #FCA5A5;
+}
+
+/* ========================================================
+   SECCIONES DEL FORMULARIO
+   ======================================================== */
+.register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+}
+
+.form-section {
+    background: var(--bg-section);
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    padding: 1.45rem;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1.15rem;
+}
+
+.section-num {
+    background: var(--accent);
+    color: #171B24;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.section-title h2 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+}
+
+.fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.1rem;
+}
+
+.two-col-sections {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.35rem;
+}
+
+.stack-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+}
+
+.field-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 0.42rem;
+}
+
+.input-box {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    background: var(--bg-input);
+    border: 1.5px solid transparent;
+    border-radius: 14px;
+    padding: 0.78rem 0.95rem;
+    transition: all 0.25s var(--ease);
+}
+
+.input-box:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(89, 185, 198, 0.18);
+}
+
+.input-box .material-symbols-outlined {
+    color: var(--accent-strong);
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.input-box input,
+.input-box select {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text-main);
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+.input-box input::placeholder {
+    color: var(--text-muted);
+    opacity: 0.55;
+}
+
+.input-box select {
+    cursor: pointer;
+}
+
+.input-box select option {
+    background: #FFFFFF;
+    color: #2B313F;
+}
+
+body.dark-mode .input-box select option {
+    background: #2B313F;
+    color: #E7EFF2;
+}
+
+.btn-eye {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.btn-eye:hover {
+    color: var(--accent);
+}
+
+/* ========================================================
+   DROPZONE PARA CREDENCIAL (archivoCredencial)
+   ======================================================== */
+.file-hidden {
+    display: none;
+}
+
+.dropzone {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    background: var(--bg-input);
+    border: 2px dashed rgba(89, 185, 198, 0.45);
+    border-radius: 18px;
+    padding: 1.15rem 1.35rem;
+    cursor: pointer;
+    transition: all 0.25s var(--ease);
+    margin-bottom: 0 !important;
+}
+
+.dropzone:hover,
+.dropzone.is-dragging {
+    border-color: var(--accent);
+    background: rgba(89, 185, 198, 0.12);
+    transform: translateY(-2px);
+}
+
+.dropzone.has-file {
+    border-style: solid;
+    border-color: var(--accent);
+    background: rgba(89, 185, 198, 0.15);
+}
+
+.dropzone-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(89, 185, 198, 0.2);
+    color: var(--accent-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.dropzone-copy {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.dropzone-copy strong {
+    font-size: 0.92rem;
+    color: var(--text-main);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dropzone-copy span {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.dropzone-badge {
+    font-size: 0.74rem;
+    font-weight: 800;
+    background: var(--dark-surface);
+    color: var(--accent);
+    padding: 5px 12px;
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+
+/* ========================================================
+   BOTÓN PRINCIPAL Y PIE
+   ======================================================== */
+.submit-area {
+    margin-top: 0.5rem;
+}
+
+.btn-register-submit {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--accent);
+    color: #171B24;
+    border: none;
+    border-radius: 999px;
+    padding: 0.6rem 0.65rem 0.6rem 1.75rem;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 14px 32px rgba(89, 185, 198, 0.38);
+    transition: transform 0.28s var(--ease), box-shadow 0.28s var(--ease);
+}
+
+.btn-arrow {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #2B313F;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s ease;
+}
+
+.btn-register-submit:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 38px rgba(89, 185, 198, 0.48);
+}
+
+.btn-register-submit:hover .btn-arrow {
+    transform: scale(1.08);
+}
+
+.card-footer {
+    margin-top: 1.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.card-footer a {
+    color: var(--accent-strong);
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.card-footer a:hover {
+    text-decoration: underline;
+}
+
+/* ========================================================
+   RESPONSIVIDAD
+   ======================================================== */
+@media (max-width: 780px) {
+    .fields-grid,
+    .two-col-sections {
+        grid-template-columns: 1fr;
+    }
+
+    .dropzone {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 520px) {
+    :root {
+        --container-width: 90vw;
+    }
+
+    .btn-nav-back span:last-child {
+        display: none;
+    }
+
+    .btn-nav-back {
+        padding: 0.35rem;
+    }
+
+    .register-card {
+        padding: 1.35rem 1.15rem;
+        border-radius: 22px;
+    }
+
+    .form-section {
+        padding: 1.1rem;
+    }
+}
