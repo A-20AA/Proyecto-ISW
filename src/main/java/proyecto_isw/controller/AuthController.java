@@ -11,11 +11,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import proyecto_isw.model.Administrador;
 import proyecto_isw.model.Alumno;
+import proyecto_isw.repository.AdministradorRepository;
 import proyecto_isw.repository.AlumnoRepository;
 
 @Controller
 public class AuthController {
+
+    @Autowired
+    private AdministradorRepository administradorRepository;
 
     @Autowired
     private AlumnoRepository alumnoRepository;
@@ -46,6 +51,15 @@ public class AuthController {
             session.setAttribute("rol", "ALUMNO");
             return "redirect:/alumno/inicio";
         } 
+
+        // Buscar al administrador en la base de datos mediante su nombre de usuario
+        Administrador administrador = administradorRepository.findByUsername(usuario).orElse(null);
+        if (administrador != null && passwordEncoder.matches(password, administrador.getPassword())) {
+            session.setAttribute("usuario", administrador);
+            session.setAttribute("rol", "ADMINISTRADOR");
+            return "redirect:/administrador/inicio";
+        }
+        
         // Mostrar un mensaje de error si los datos ingresados son incorrectos 
         model.addAttribute("error", "Usuario o contraseña incorrectos");
         return "login";
