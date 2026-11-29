@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Departamento - Administrador</title>
+</head>
+<body>
+    <header>
+        <a th:href="@{/administrador/inicio}">Regresar a inicio</a>
+        <h1>Editar Departamento</h1>
+    </header>
+
+    <main>
+        <div th:if="${success != null}">
+            <p th:text="${success}"></p>
+        </div>
+        <div th:if="${error != null}">
+            <p th:text="${error}"></p>
+        </div>
+        <div id="mensaje-ajax"></div>
+
+        <section id="edicion-departamento">
+            <h2>Modificar datos del departamento</h2>
+
+            <form th:action="@{/administrador/departamento/{id}/editar(id=${departamento.id})}" method="post">
+                <div>
+                    <label for="nombre">Nombre del departamento:</label>
+                    <input type="text" id="nombre" name="nombre" th:value="${departamento.nombre}" required>
+                </div>
+
+                <div>
+                    <label for="descripcion">Descripción:</label>
+                    <textarea id="descripcion" name="descripcion" rows="3" th:text="${departamento.descripcion}"></textarea>
+                </div>
+
+                <div>
+                    <label for="username">Nombre de usuario:</label>
+                    <input type="text" id="username" name="username" th:value="${departamento.username}" required>
+                </div>
+
+                <div>
+                    <label for="password">Nueva contraseña (opcional):</label>
+                    <input type="password" id="password" name="password">
+                </div>
+
+                <button type="submit">Guardar cambios</button>
+                <a th:href="@{/administrador/inicio}">Cancelar</a>
+            </form>
+        </section>
+
+        <hr>
+
+        <section id="eliminar-departamento">
+            <h2>Eliminar departamento</h2>
+            <p>Al eliminar el departamento se desvincularán sus reportes y comentarios asociados.</p>
+            <button type="button"
+                    id="btn-eliminar-departamento"
+                    th:attr="data-departamento-id=${departamento.id}">
+                Eliminar departamento
+            </button>
+        </section>
+    </main>
+
+    <script>
+        const btnEliminarDepto = document.getElementById('btn-eliminar-departamento');
+        const mensajeAjaxEl = document.getElementById('mensaje-ajax');
+
+        if (btnEliminarDepto) {
+            btnEliminarDepto.addEventListener('click', async () => {
+                const deptoId = btnEliminarDepto.dataset.departamentoId;
+                if (!confirm('¿Seguro que deseas eliminar este departamento?')) return;
+
+                const res = await fetch(`/administrador/departamento/${deptoId}/eliminar`, {
+                    method: 'POST'
+                });
+                const data = await res.json();
+
+                if (res.ok && data.eliminado) {
+                    window.location.href = '/administrador/inicio';
+                } else {
+                    if (mensajeAjaxEl) {
+                        mensajeAjaxEl.textContent = data.error || 'No se pudo eliminar el departamento.';
+                    } else {
+                        alert(data.error || 'No se pudo eliminar el departamento.');
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

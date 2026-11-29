@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del Administrador</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Panel de Administración</h1>
+        <p>Sesión activa: <strong th:text="${administrador.username}">admin</strong></p>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </header>
+
+    <nav aria-label="Navegación del administrador">
+        <ul>
+            <li><button type="button" onclick="switchView('dashboard')">Dashboard</button></li>
+            <li><button type="button" onclick="switchView('reportes')">Reportes</button></li>
+            <li><button type="button" onclick="switchView('departamentos')">Departamentos</button></li>
+            <li><button type="button" onclick="switchView('alumnos')">Alumnos</button></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div th:if="${success != null}">
+            <p th:text="${success}"></p>
+        </div>
+        <div th:if="${error != null}">
+            <p th:text="${error}"></p>
+        </div>
+        <div id="mensaje-ajax"></div>
+
+        <!-- Sección 1: Dashboard -->
+        <section id="view-dashboard" class="vista-seccion">
+            <h2>Dashboard</h2>
+
+            <div>
+                <p><strong>Total de reportes registrados:</strong> <span id="kpi-total-reportes" th:text="${totalReportes}">0</span></p>
+                <p><strong>Total Reportes Pendientes:</strong> <span id="kpi-total-pendientes" th:text="${totalPendientes}">0</span></p>
+                <p><strong>Total Reportes Asignados:</strong> <span id="kpi-total-asignados" th:text="${totalAsignados}">0</span></p>
+                <p><strong>Total Reportes Solucionados:</strong> <span id="kpi-total-solucionados" th:text="${totalSolucionados}">0</span></p>
+                <p><strong>Total Reportes Rechazados:</strong> <span id="kpi-total-rechazados" th:text="${totalRechazados}">0</span></p>
+                <p><strong>Total Departamentos registrados:</strong> <span id="kpi-total-departamentos" th:text="${totalDepartamentos}">0</span></p>
+                <p><strong>Total Alumnos registrados:</strong> <span id="kpi-total-alumnos" th:text="${totalAlumnos}">0</span></p>
+            </div>
+
+            <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+                <div style="position: relative; width: 100%; max-width: 420px; height: 240px;">
+                    <h3>Gráfica Reportes por categoría</h3>
+                    <canvas id="grafica-categoria"></canvas>
+                </div>
+
+                <div style="position: relative; width: 100%; max-width: 320px; height: 240px;">
+                    <h3>Gráfica Reportes por estado</h3>
+                    <canvas id="grafica-estado"></canvas>
+                </div>
+            </div>            
+        </section>
+
+        <!-- Sección 2: Reportes -->
+        <section id="view-reportes" class="vista-seccion" style="display: none;">
+            <h2>Gestión de Reportes</h2>
+
+            <table id="tabla-reportes" border="1">
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Alumno autor</th>
+                        <th>Categoría</th>
+                        <th>Visibilidad</th>
+                        <th>Fecha de creación</th>
+                        <th>Estado</th>
+                        <th>Departamento asignado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="r : ${reportes}" th:attr="data-reporte-id=${r.id}, data-estado=${r.estado}">
+                        <td th:text="${r.titulo}">Título</td>
+                        <td th:text="${r.alumno != null ? r.alumno.nombre + ' ' + r.alumno.apellidos : 'Anónimo'}">Alumno</td>
+                        <td th:text="${r.categoria != null ? r.categoria.etiqueta : 'Sin categoría'}">Categoría</td>
+                        <td th:text="${r.visibilidad}">Visibilidad</td>
+                        <td th:text="${r.fechaCreacionFormateada}">Fecha</td>
+                        <td th:text="${r.estado}">Estado</td>
+                        <td th:text="${r.departamento != null ? r.departamento.nombre : 'Sin asignar'}">Departamento</td>
+                        <td>
+                            <a th:href="@{/administrador/reporte/{id}(id=${r.id})}">Ver detalle</a>
+                            <button type="button"
+                                    class="btn-eliminar-reporte"
+                                    th:attr="data-reporte-id=${r.id}">
+                                Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Sección 3: Departamentos -->
+        <section id="view-departamentos" class="vista-seccion" style="display: none;">
+            <h2>Gestión de Departamentos</h2>
+
+            <div>
+                <a th:href="@{/administrador/departamentos/registrar}">Registrar departamento</a>
+            </div>
+
+            <table id="tabla-departamentos" border="1">
+                <thead>
+                    <tr>
+                        <th>Nombre del departamento</th>
+                        <th>Descripción</th>
+                        <th>Total de reportes asignados</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="d : ${departamentos}" th:attr="data-departamento-id=${d.id}">
+                        <td th:text="${d.nombre}">Departamento</td>
+                        <td th:text="${d.descripcion != null and !#strings.isEmpty(d.descripcion) ? d.descripcion : 'Sin descripción'}">Descripción</td>
+                        <td th:text="${d.reportesAsignados != null ? #lists.size(d.reportesAsignados) : 0}">0</td>
+                        <td>
+                            <a th:href="@{/administrador/departamento/{id}/editar(id=${d.id})}">Editar</a>
+                            <button type="button"
+                                    class="btn-eliminar-departamento"
+                                    th:attr="data-departamento-id=${d.id}">
+                                Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Sección 4: Alumnos -->
+        <section id="view-alumnos" class="vista-seccion" style="display: none;">
+            <h2>Gestión de Alumnos</h2>
+
+            <table id="tabla-alumnos" border="1">
+                <thead>
+                    <tr>
+                        <th>Foto / Iniciales</th>
+                        <th>Nombre</th>
+                        <th>Apellidos</th>
+                        <th>Boleta</th>
+                        <th>Carrera</th>
+                        <th>Username</th>
+                        <th>Correo</th>
+                        <th>Teléfono</th>
+                        <th>Credencial</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="a : ${alumnos}" th:attr="data-alumno-id=${a.id}">
+                        <td>
+                            <span class="avatar-alumno"
+                                  th:attr="data-nombre=${a.nombre}, data-apellidos=${a.apellidos}, data-foto=${a.rutaFotoPerfil}">
+                            </span>
+                        </td>
+                        <td th:text="${a.nombre}">Nombre</td>
+                        <td th:text="${a.apellidos}">Apellidos</td>
+                        <td th:text="${a.boleta}">Boleta</td>
+                        <td th:text="${a.carrera}">Carrera</td>
+                        <td th:text="${a.username}">Username</td>
+                        <td th:text="${a.correo}">Correo</td>
+                        <td th:text="${a.telefono}">Teléfono</td>
+                        <td>
+                            <a th:if="${a.rutaArchivoCredencial != null and !#strings.isEmpty(a.rutaArchivoCredencial)}"
+                               th:href="@{${a.rutaArchivoCredencial}}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                Ver credencial
+                            </a>
+                            <span th:unless="${a.rutaArchivoCredencial != null and !#strings.isEmpty(a.rutaArchivoCredencial)}">
+                                Credencial no agregada
+                            </span>
+                        </td>
+                        <td>
+                            <button type="button"
+                                    class="btn-eliminar-alumno"
+                                    th:attr="data-alumno-id=${a.id}">
+                                Eliminar
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script th:inline="javascript">
+        const conteoPorCategoria = /*[[${conteoPorCategoria}]]*/ {};
+        const conteoPorEstado = /*[[${conteoPorEstado}]]*/ {};
+
+        function switchView(vista) {
+            document.querySelectorAll('.vista-seccion').forEach((sec) => {
+                sec.style.display = 'none';
+            });
+            const activa = document.getElementById(`view-${vista}`);
+            if (activa) {
+                activa.style.display = 'block';
+            }
+        }
+
+        function mostrarMensaje(texto) {
+            const box = document.getElementById('mensaje-ajax');
+            if (box) {
+                box.textContent = texto || '';
+            }
+        }
+
+        function colorAleatorio() {
+            const hue = Math.floor(Math.random() * 360);
+            return `hsl(${hue}, 65%, 45%)`;
+        }
+
+        function obtenerInicialesAlumno(nombre, apellidos) {
+            const n = (nombre || '').trim();
+            const a = (apellidos || '').trim();
+            const iniciales = `${n.charAt(0)}${a.charAt(0)}`.toUpperCase();
+            return iniciales || 'AL';
+        }
+
+        function renderizarAvataresAlumnos() {
+            document.querySelectorAll('.avatar-alumno').forEach((el) => {
+                const foto = el.dataset.foto;
+                if (foto && foto.trim() !== '') {
+                    const img = document.createElement('img');
+                    img.src = foto;
+                    img.alt = 'Foto de perfil';
+                    img.width = 36;
+                    img.height = 36;
+                    el.appendChild(img);
+                } else {
+                    const badge = document.createElement('span');
+                    badge.textContent = obtenerInicialesAlumno(el.dataset.nombre, el.dataset.apellidos);
+                    badge.style.display = 'inline-flex';
+                    badge.style.alignItems = 'center';
+                    badge.style.justifyContent = 'center';
+                    badge.style.width = '36px';
+                    badge.style.height = '36px';
+                    badge.style.borderRadius = '50%';
+                    badge.style.color = '#ffffff';
+                    badge.style.fontWeight = 'bold';
+                    badge.style.backgroundColor = colorAleatorio();
+                    el.appendChild(badge);
+                }
+            });
+        }
+
+        let graficaCategoria = null;
+        let graficaEstado = null;
+
+        function inicializarGraficas() {
+            const ctxCat = document.getElementById('grafica-categoria');
+            if (ctxCat && typeof Chart !== 'undefined') {
+                graficaCategoria = new Chart(ctxCat, {
+                    type: 'bar',
+                    data: {
+                        labels: Object.keys(conteoPorCategoria),
+                        datasets: [{
+                            label: 'Reportes por categoría',
+                            data: Object.values(conteoPorCategoria)
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+
+            const ctxEst = document.getElementById('grafica-estado');
+            if (ctxEst && typeof Chart !== 'undefined') {
+                graficaEstado = new Chart(ctxEst, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(conteoPorEstado),
+                        datasets: [{
+                            label: 'Reportes por estado',
+                            data: Object.values(conteoPorEstado)
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false
+                    }
+                });
+            }
+        }
+
+        function actualizarTotalesReportes(data) {
+            if (data.totalReportes !== undefined) {
+                document.getElementById('kpi-total-reportes').textContent = data.totalReportes;
+            }
+            if (data.totalPendientes !== undefined) {
+                document.getElementById('kpi-total-pendientes').textContent = data.totalPendientes;
+            }
+            if (data.totalAsignados !== undefined) {
+                document.getElementById('kpi-total-asignados').textContent = data.totalAsignados;
+            }
+            if (data.totalSolucionados !== undefined) {
+                document.getElementById('kpi-total-solucionados').textContent = data.totalSolucionados;
+            }
+            if (data.totalRechazados !== undefined) {
+                document.getElementById('kpi-total-rechazados').textContent = data.totalRechazados;
+            }
+
+            if (graficaEstado) {
+                graficaEstado.data.datasets[0].data = [
+                    data.totalPendientes ?? 0,
+                    data.totalAsignados ?? 0,
+                    data.totalSolucionados ?? 0,
+                    data.totalRechazados ?? 0
+                ];
+                graficaEstado.update();
+            }
+        }
+
+        document.querySelectorAll('.btn-eliminar-reporte').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const reporteId = btn.dataset.reporteId;
+                if (!confirm('¿Seguro que deseas eliminar este reporte?')) return;
+
+                const res = await fetch(`/administrador/reporte/${reporteId}/eliminar`, {
+                    method: 'POST'
+                });
+                const data = await res.json();
+
+                if (res.ok && data.eliminado) {
+                    const fila = document.querySelector(`#tabla-reportes tr[data-reporte-id="${reporteId}"]`);
+                    if (fila) fila.remove();
+                    actualizarTotalesReportes(data);
+                    mostrarMensaje(data.mensaje || 'Reporte eliminado correctamente.');
+                } else {
+                    alert(data.error || 'No se pudo eliminar el reporte.');
+                }
+            });
+        });
+
+        document.querySelectorAll('.btn-eliminar-departamento').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const deptoId = btn.dataset.departamentoId;
+                if (!confirm('¿Seguro que deseas eliminar este departamento?')) return;
+
+                const res = await fetch(`/administrador/departamento/${deptoId}/eliminar`, {
+                    method: 'POST'
+                });
+                const data = await res.json();
+
+                if (res.ok && data.eliminado) {
+                    const fila = document.querySelector(`#tabla-departamentos tr[data-departamento-id="${deptoId}"]`);
+                    if (fila) fila.remove();
+                    if (data.totalDepartamentos !== undefined) {
+                        document.getElementById('kpi-total-departamentos').textContent = data.totalDepartamentos;
+                    }
+                    mostrarMensaje(data.mensaje || 'Departamento eliminado correctamente.');
+                } else {
+                    alert(data.error || 'No se pudo eliminar el departamento.');
+                }
+            });
+        });
+
+        document.querySelectorAll('.btn-eliminar-alumno').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+                const alumnoId = btn.dataset.alumnoId;
+                if (!confirm('¿Seguro que deseas eliminar este alumno y sus registros asociados?')) return;
+
+                const res = await fetch(`/administrador/alumno/${alumnoId}/eliminar`, {
+                    method: 'POST'
+                });
+                const data = await res.json();
+
+                if (res.ok && data.eliminado) {
+                    const fila = document.querySelector(`#tabla-alumnos tr[data-alumno-id="${alumnoId}"]`);
+                    if (fila) fila.remove();
+                    if (data.totalAlumnos !== undefined) {
+                        document.getElementById('kpi-total-alumnos').textContent = data.totalAlumnos;
+                    }
+                    actualizarTotalesReportes(data);
+                    mostrarMensaje(data.mensaje || 'Alumno eliminado correctamente.');
+                } else {
+                    alert(data.error || 'No se pudo eliminar el alumno.');
+                }
+            });
+        });
+
+        renderizarAvataresAlumnos();
+        inicializarGraficas();
+    </script>
+</body>
+</html>
