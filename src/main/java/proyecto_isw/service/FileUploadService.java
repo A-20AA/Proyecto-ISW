@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,7 +31,7 @@ public class FileUploadService {
         Files.write(rutaArchivo, archivo.getBytes());
 
         // Convertimos la ruta física a un String con formato de URL (/)
-        return rutaArchivo.toString().replace("\\", "/");
+        return "/" + rutaArchivo.toString().replace("\\", "/");
     }
 
     // Método para obtener la extensión de un archivo
