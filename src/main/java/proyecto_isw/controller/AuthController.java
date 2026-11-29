@@ -1,8 +1,5 @@
 package proyecto_isw.controller;
 
-import proyecto_isw.model.Alumno;
-import proyecto_isw.repository.AlumnoRepository;
-
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +10,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import proyecto_isw.model.Alumno;
+import proyecto_isw.repository.AlumnoRepository;
 
 @Controller
 public class AuthController {
@@ -26,7 +26,7 @@ public class AuthController {
     // Definir la ruta de acceso principal
     @GetMapping("/")
     public String root() {
-        return "redirect:/login";
+        return "index";
     }
 
     // Mostrar la página de inicio de sesión
@@ -40,7 +40,7 @@ public class AuthController {
     public String login(@RequestParam String usuario, @RequestParam String password, HttpSession session, Model model) {
 
         // Buscar al alumno en la base de datos mediante su nombre de usuario
-        Alumno alumno = alumnoRepository.findByUsername(usuario);
+        Alumno alumno = alumnoRepository.findByUsername(usuario).orElse(null);
         if (alumno != null && passwordEncoder.matches(password, alumno.getPassword())) {
             session.setAttribute("usuario", alumno); 
             session.setAttribute("rol", "ALUMNO");
