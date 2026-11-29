@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editar Perfil - Alumno</title>
+</head>
+<body>
+    <header>
+        <a th:href="@{/alumno/inicio}">Regresar a inicio</a>
+        <h1>Editar perfil</h1>
+    </header>
+
+    <main>
+        <div th:if="${success != null}">
+            <p th:text="${success}"></p>
+        </div>
+        <div th:if="${error != null}">
+            <p th:text="${error}"></p>
+        </div>
+
+        <!-- Foto de perfil o iniciales + cambio de foto -->
+        <section id="foto-perfil">
+            <h2>Foto de perfil</h2>
+
+            <img th:if="${alumno.rutaFotoPerfil != null and !#strings.isEmpty(alumno.rutaFotoPerfil)}"
+                 th:src="@{${alumno.rutaFotoPerfil}}"
+                 alt="Foto de perfil"
+                 width="90" height="90">
+
+            <div th:if="${alumno.rutaFotoPerfil == null or #strings.isEmpty(alumno.rutaFotoPerfil)}"
+                 class="avatar-iniciales">
+                <span th:text="${#strings.substring(alumno.nombre, 0, 1) + #strings.substring(alumno.apellidos, 0, 1)}">IN</span>
+            </div>
+
+            <form th:action="@{/alumno/editar-perfil/foto}" method="post" enctype="multipart/form-data">
+                <label for="fotoAlumno">Cambiar foto de perfil:</label>
+                <input type="file" id="fotoAlumno" name="fotoAlumno" accept="image/*" required>
+                <button type="submit">Cambiar foto</button>
+            </form>
+        </section>
+
+        <hr>
+
+        <!-- Formulario para editar datos -->
+        <section id="datos-perfil">
+            <h2>Editar datos</h2>
+
+            <form th:action="@{/alumno/editar-perfil/datos}" method="post" enctype="multipart/form-data">
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" name="nombre" th:value="${alumno.nombre}" required>
+
+                <label for="apellidos">Apellidos:</label>
+                <input type="text" id="apellidos" name="apellidos" th:value="${alumno.apellidos}" required>
+
+                <label for="carrera">Carrera:</label>
+                <select id="carrera" name="carrera" required>
+                    <option value="" disabled th:selected="${alumno.carrera == null or #strings.isEmpty(alumno.carrera)}">Seleccionar carrera</option>
+                    <option value="ISC" th:selected="${alumno.carrera == 'ISC'}">Ingeniería en Sistemas Computacionales</option>
+                    <option value="IA" th:selected="${alumno.carrera == 'IA'}">Ingeniería en Inteligencia Artificial</option>
+                    <option value="LCD" th:selected="${alumno.carrera == 'LCD'}">Licenciatura en Ciencia de Datos</option>
+                </select>
+
+                <label for="correo">Correo electrónico:</label>
+                <input type="email" id="correo" name="correo" th:value="${alumno.correo}" required>
+
+                <label for="telefono">Teléfono:</label>
+                <input type="tel" id="telefono" name="telefono" th:value="${alumno.telefono}">
+
+                <label for="password">Nueva contraseña (opcional):</label>
+                <input type="password" id="password" name="password">
+
+                <label for="archivoCredencial">Credencial (opcional):</label>
+                <input type="file" id="archivoCredencial" name="archivoCredencial">
+
+                <button type="submit">Actualizar datos</button>
+            </form>
+        </section>
+
+        <hr>
+
+        <!-- Visualización de credencial -->
+        <section id="credencial-pdf">
+            <h2>Credencial del alumno</h2>
+
+            <div th:if="${alumno.rutaArchivoCredencial != null and !#strings.isEmpty(alumno.rutaArchivoCredencial)}">
+                <a th:href="@{${alumno.rutaArchivoCredencial}}"
+                   target="_blank"
+                   rel="noopener noreferrer">Ver credencial</a>
+            </div>
+
+            <div th:unless="${alumno.rutaArchivoCredencial != null and !#strings.isEmpty(alumno.rutaArchivoCredencial)}">
+                <p>Todavía no tienes una credencial agregada.</p>
+            </div>
+        </section>
+
+        <hr>
+
+        <!-- Eliminar cuenta -->
+        <section id="eliminar-cuenta">
+            <h2>Eliminar cuenta</h2>
+            <form th:action="@{/alumno/eliminar-cuenta}" method="post"
+                  onsubmit="return confirm('¿Seguro que deseas eliminar tu cuenta?');">
+                <label for="confirmar">Escribe SI para confirmar:</label>
+                <input type="text" id="confirmar" name="confirmar" required>
+                <button type="submit">Eliminar cuenta</button>
+            </form>
+        </section>
+    </main>
+
+    <script>
+        document.querySelectorAll('.avatar-iniciales').forEach(el => {
+            const colores = ['#f4cccc', '#d9ead3', '#cfe2f3', '#fff2cc', '#ead1dc', '#d0e0e3'];
+            el.style.backgroundColor = colores[Math.floor(Math.random() * colores.length)];
+            el.style.display = 'inline-flex';
+            el.style.alignItems = 'center';
+            el.style.justifyContent = 'center';
+            el.style.width = '90px';
+            el.style.height = '90px';
+        });
+    </script>
+</body>
+</html>

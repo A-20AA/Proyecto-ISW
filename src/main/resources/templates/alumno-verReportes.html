@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Reportes - Alumno</title>
+</head>
+<body>
+    <header>
+        <a th:href="@{/alumno/inicio}">Regresar a inicio</a>
+        <h1>Mis reportes</h1>
+    </header>
+
+    <main>
+        <div th:if="${success != null}">
+            <p th:text="${success}"></p>
+        </div>
+        <div th:if="${error != null}">
+            <p th:text="${error}"></p>
+        </div>
+
+        <p th:if="${#lists.isEmpty(reportes)}">No tienes reportes registrados.</p>
+
+        <div id="mis-reportes">
+            <article th:each="reporte : ${reportes}"
+                     class="tarjeta-reporte"
+                     th:attr="data-estado=${reporte.estado}">
+                <hr>
+                <h3>
+                    <a th:href="@{/alumno/reporte/{id}(id=${reporte.id})}" th:text="${reporte.titulo}">Título</a>
+                </h3>
+                <p><strong>Fecha de creación:</strong> <span th:text="${reporte.fechaCreacionFormateada}"></span></p>
+                <p><strong>Departamento asignado:</strong> <span th:text="${reporte.departamento != null ? reporte.departamento.nombre : 'Sin asignar'}"></span></p>
+                <p><strong>Estado:</strong> <span th:text="${reporte.estado}"></span></p>
+                <p><strong>Categoría:</strong> <span th:text="${reporte.categoria.etiqueta}"></span></p>
+                <p><strong>Visibilidad:</strong> <span th:text="${reporte.visibilidad}"></span></p>
+                <p><strong>Ubicación:</strong> <span th:text="${reporte.ubicacion}"></span></p>
+                <p>
+                    <strong>Votos positivos:</strong> <span th:text="${reporte.votosPositivos}">0</span>
+                    | <strong>Votos negativos:</strong> <span th:text="${reporte.votosNegativos}">0</span>
+                    | <strong>Comentarios:</strong> <span th:text="${reporte.cantidadComentarios}">0</span>
+                </p>
+                <a th:href="@{/alumno/reporte/{id}(id=${reporte.id})}">Ver detalle</a>
+            </article>
+        </div>
+    </main>
+
+    <script>
+        const coloresEstado = {
+            'PENDIENTE': '#fff2cc',
+            'EN_PROCESO': '#cfe2f3',
+            'SOLUCIONADO': '#d9ead3',
+            'RECHAZADO': '#f4cccc'
+        };
+
+        document.querySelectorAll('.tarjeta-reporte').forEach(card => {
+            const estado = card.dataset.estado;
+            if (coloresEstado[estado]) {
+                card.style.backgroundColor = coloresEstado[estado];
+            }
+        });
+    </script>
+</body>
+</html>

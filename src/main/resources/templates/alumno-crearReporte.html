@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crear Reporte - Alumno</title>
+</head>
+<body>
+    <header>
+        <a th:href="@{/alumno/inicio}">Regresar a inicio</a>
+        <h1>Crear reporte</h1>
+    </header>
+
+    <main>
+        <div th:if="${error != null}">
+            <p th:text="${error}"></p>
+        </div>
+        <div th:if="${success != null}">
+            <p th:text="${success}"></p>
+        </div>
+
+        <form th:action="@{/alumno/crear-reporte}" method="post" enctype="multipart/form-data">
+            <label for="titulo">Título:</label>
+            <input type="text" id="titulo" name="titulo" required>
+
+            <label for="descripcion">Descripción:</label>
+            <textarea id="descripcion" name="descripcion" rows="4" required></textarea>
+
+            <label for="categoria">Categoría:</label>
+            <select id="categoria" name="categoria" required>
+                <option value="" disabled selected>Seleccionar categoría</option>
+                <option th:each="cat : ${categorias}" th:value="${cat}" th:text="${cat.etiqueta}"></option>
+            </select>
+
+            <label for="ubicacion">Ubicación:</label>
+            <input type="text" id="ubicacion" name="ubicacion" required>
+
+            <label for="visibilidad">Visibilidad:</label>
+            <select id="visibilidad" name="visibilidad" required>
+                <option value="" disabled selected>Seleccionar visibilidad</option>
+                <option th:each="vis : ${visibilidades}" th:value="${vis}" th:text="${vis}"></option>
+            </select>
+
+            <label for="foto">Fotografía (opcional):</label>
+            <input type="file" id="foto" name="foto" accept="image/*">
+
+            <button type="submit">Crear reporte</button>
+        </form>
+    </main>
+</body>
+</html>

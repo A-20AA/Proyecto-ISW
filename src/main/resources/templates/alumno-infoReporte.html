@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Información del Reporte</title>
+</head>
+<body>
+    <header>
+        <a th:href="@{/alumno/inicio}">Regresar a inicio</a>
+        <a th:href="@{/alumno/verReportes}">Mis reportes</a>
+        <h1 th:text="${reporte.titulo}">Título</h1>
+    </header>
+
+    <main>
+        <div th:if="${success != null}">
+            <p th:text="${success}"></p>
+        </div>
+        <div th:if="${error != null}">
+            <p th:text="${error}"></p>
+        </div>
+
+        <!-- Datos del reporte -->
+        <section id="datos-reporte">
+            <h2>Datos del reporte</h2>
+            <p><strong>ID:</strong> <span th:text="${reporte.id}"></span></p>
+            <p><strong>Autor:</strong> <span th:text="${reporte.alumno != null ? reporte.alumno.nombre + ' ' + reporte.alumno.apellidos : 'Anónimo'}"></span></p>
+            <p><strong>Fecha de creación:</strong> <span th:text="${reporte.fechaCreacionFormateada}"></span></p>
+            <p><strong>Departamento asignado:</strong> <span th:text="${reporte.departamento != null ? reporte.departamento.nombre : 'Sin asignar'}"></span></p>
+            <p><strong>Estado:</strong> <span th:text="${reporte.estado}"></span></p>
+            <p><strong>Categoría:</strong> <span th:text="${reporte.categoria.etiqueta}"></span></p>
+            <p><strong>Visibilidad:</strong> <span th:text="${reporte.visibilidad}"></span></p>
+            <p><strong>Ubicación:</strong> <span th:text="${reporte.ubicacion}"></span></p>
+            <p><strong>Descripción:</strong> <span th:text="${reporte.descripcion}"></span></p>
+
+            <div th:if="${reporte.rutaFotoPublicacion != null and !#strings.isEmpty(reporte.rutaFotoPublicacion)}">
+                <img th:src="@{${reporte.rutaFotoPublicacion}}" alt="Foto del reporte" width="300">
+            </div>
+
+            <p>
+                <strong>Votos positivos:</strong> <span th:text="${cantidadVotosPositivos}">0</span>
+                | <strong>Votos negativos:</strong> <span th:text="${cantidadVotosNegativos}">0</span>
+            </p>
+        </section>
+
+        <!-- Editar y eliminar si el reporte es del alumno en sesión y está PENDIENTE -->
+        <section id="gestion-reporte"
+                 th:if="${reporte.alumno != null and reporte.alumno.id == alumno.id and reporte.estado.name() == 'PENDIENTE'}">
+            <hr>
+            <h2>Editar reporte</h2>
+
+            <form th:action="@{/alumno/reporte/{id}/editar(id=${reporte.id})}" method="post" enctype="multipart/form-data">
+                <label for="titulo">Título:</label>
+                <input type="text" id="titulo" name="titulo" th:value="${reporte.titulo}" required>
+
+                <label for="descripcion">Descripción:</label>
+                <textarea id="descripcion" name="descripcion" rows="4" th:text="${reporte.descripcion}" required></textarea>
+
+                <label for="categoria">Categoría:</label>
+                <select id="categoria" name="categoria" required>
+                    <option th:each="cat : ${categorias}"
+                            th:value="${cat}"
+                            th:text="${cat.etiqueta}"
+                            th:selected="${cat == reporte.categoria}">
+                    </option>
+                </select>
+
+                <label for="ubicacion">Ubicación:</label>
+                <input type="text" id="ubicacion" name="ubicacion" th:value="${reporte.ubicacion}" required>
+
+                <label for="visibilidad">Visibilidad:</label>
+                <select id="visibilidad" name="visibilidad" required>
+                    <option th:each="vis : ${visibilidades}"
+                            th:value="${vis}"
+                            th:text="${vis}"
+                            th:selected="${vis == reporte.visibilidad}">
+                    </option>
+                </select>
+
+                <label for="foto">Fotografía (opcional):</label>
+                <input type="file" id="foto" name="foto" accept="image/*">
+
+                <button type="submit">Guardar cambios</button>
+            </form>
+
+            <h3>Eliminar reporte</h3>
+            <form th:action="@{/alumno/reporte/{id}/eliminar(id=${reporte.id})}" method="post"
+                  onsubmit="return confirm('¿Seguro que deseas eliminar este reporte?');">
+                <button type="submit">Eliminar reporte</button>
+            </form>
+        </section>
+
+        <hr>
+
+        <!-- Comentarios -->
+        <section id="comentarios">
+            <h2>Comentarios (<span id="total-comentarios" th:text="${#lists.size(comentarios)}">0</span>)</h2>
+
+            <form id="form-comentario" th:attr="data-reporte-id=${reporte.id}">
+                <label for="contenido">Agregar comentario:</label>
+                <textarea id="contenido" name="contenido" rows="3" maxlength="1000" required></textarea>
+                <button type="submit">Comentar</button>
+            </form>
+
+            <ul id="lista-comentarios">
+                <li th:each="c : ${comentarios}" th:attr="data-comentario-id=${c.id}">
+                    <strong th:text="${
+                        c.alumno != null ? c.alumno.nombre + ' ' + c.alumno.apellidos :
+                        c.administrador != null ? c.administrador.username + ' (Administrador)' :
+                        c.departamento != null ? c.departamento.nombre + ' (Departamento)' :
+                        'Anónimo'
+                    }">Autor</strong>:
+                    <span th:text="${c.contenido}">Comentario</span>
+                    <small th:text="${c.fechaFormateada}"></small>
+                    <button type="button"
+                            class="btn-eliminar-comentario"
+                            th:if="${c.alumno != null and c.alumno.id == alumno.id}"
+                            th:attr="data-comentario-id=${c.id}">
+                        Eliminar
+                    </button>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <script>
+        const listaComentarios = document.getElementById('lista-comentarios');
+        const totalComentariosEl = document.getElementById('total-comentarios');
+
+        function asignarEliminar(btn) {
+            btn.addEventListener('click', async () => {
+                const comentarioId = btn.dataset.comentarioId;
+                const res = await fetch(`/alumno/comentario/${comentarioId}/eliminar`, {
+                    method: 'POST'
+                });
+                const data = await res.json();
+
+                if (res.ok && data.eliminado) {
+                    const item = listaComentarios.querySelector(`li[data-comentario-id="${comentarioId}"]`);
+                    if (item) item.remove();
+                    if (data.cantidadComentarios !== undefined) {
+                        totalComentariosEl.textContent = data.cantidadComentarios;
+                    }
+                } else {
+                    alert(data.error || 'No se pudo eliminar el comentario.');
+                }
+            });
+        }
+
+        document.querySelectorAll('.btn-eliminar-comentario').forEach(asignarEliminar);
+
+        const formComentario = document.getElementById('form-comentario');
+        if (formComentario) {
+            formComentario.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const reporteId = formComentario.dataset.reporteId;
+                const textarea = document.getElementById('contenido');
+                const contenido = textarea.value.trim();
+                if (!contenido) return;
+
+                const params = new URLSearchParams({ contenido });
+                const res = await fetch(`/alumno/reporte/${reporteId}/comentar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    const li = document.createElement('li');
+                    if (data.comentarioId) {
+                        li.dataset.comentarioId = data.comentarioId;
+                    }
+
+                    const autor = document.createElement('strong');
+                    autor.textContent = data.autor;
+
+                    const texto = document.createElement('span');
+                    texto.textContent = ` ${data.contenido} `;
+
+                    const fecha = document.createElement('small');
+                    fecha.textContent = data.fecha || '';
+
+                    li.appendChild(autor);
+                    li.appendChild(texto);
+                    li.appendChild(fecha);
+
+                    if (data.comentarioId && data.esPropio) {
+                        const btnEliminar = document.createElement('button');
+                        btnEliminar.type = 'button';
+                        btnEliminar.className = 'btn-eliminar-comentario';
+                        btnEliminar.dataset.comentarioId = data.comentarioId;
+                        btnEliminar.textContent = 'Eliminar';
+                        asignarEliminar(btnEliminar);
+                        li.appendChild(document.createTextNode(' '));
+                        li.appendChild(btnEliminar);
+                    }
+
+                    listaComentarios.appendChild(li);
+                    textarea.value = '';
+
+                    if (data.cantidadComentarios !== undefined) {
+                        totalComentariosEl.textContent = data.cantidadComentarios;
+                    }
+                } else {
+                    alert(data.error || 'Error al agregar comentario.');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
