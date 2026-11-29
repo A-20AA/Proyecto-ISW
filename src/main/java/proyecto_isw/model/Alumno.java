@@ -5,7 +5,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.List;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -40,7 +43,7 @@ public class Alumno {
     @Column(nullable = false)
     private String password;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String correo;
 
     @Column
@@ -48,4 +51,23 @@ public class Alumno {
 
     @Column
     private String rutaArchivoCredencial;
+
+    @Column
+    private String rutaFotoPerfil;
+
+    // Reportes creados por el alumno.
+    @OneToMany(mappedBy = "alumno")
+    private List<Reporte> reportes = new ArrayList<>();
+
+    // Comentarios realizados por el alumno.
+    @OneToMany(mappedBy = "alumno")
+    private List<Comentario> comentarios = new ArrayList<>();
+
+    // Votos emitidos por el alumno.
+    @OneToMany(mappedBy = "alumno")
+    private List<Voto> votos = new ArrayList<>();
+
+    // Avisos de actividad en los reportes del alumno.
+    @OneToMany(mappedBy = "alumno")
+    private List<Notificacion> notificaciones = new ArrayList<>();
 }
