@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del Departamento</title>
+</head>
+<body>
+    <header>
+        <h1>Panel del Departamento</h1>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Cerrar sesión</button>
+        </form>
+    </header>
+
+    <section id="datos-departamento">
+        <h2>Datos del departamento</h2>
+        <p><strong>Nombre:</strong> <span th:text="${departamento.nombre}">Departamento</span></p>
+        <p><strong>Descripción:</strong> <span th:text="${departamento.descripcion != null and !#strings.isEmpty(departamento.descripcion) ? departamento.descripcion : 'Sin descripción'}">Sin descripción</span></p>
+        <p><strong>Usuario:</strong> <span th:text="${departamento.username}">usuario_depto</span></p>
+        <div>
+            <a th:href="@{/departamento/editar-datos}">Editar datos del departamento</a>
+        </div>
+    </section>
+
+    <hr>
+
+    <div style="display: flex; gap: 24px; align-items: flex-start;">
+        <!-- Barra lateral de navegación por vistas -->
+        <aside aria-label="Navegación del departamento">
+            <nav>
+                <ul>
+                    <li><button type="button" onclick="switchView('dashboard')">Dashboard</button></li>
+                    <li><button type="button" onclick="switchView('reportes')">Reportes</button></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main style="flex: 1;">
+            <div th:if="${success != null}">
+                <p th:text="${success}"></p>
+            </div>
+            <div th:if="${error != null}">
+                <p th:text="${error}"></p>
+            </div>
+
+            <!-- Sección 1: Dashboard -->
+            <section id="view-dashboard" class="vista-seccion">
+                <h2>Dashboard</h2>
+
+                <div>
+                    <p><strong>Total de reportes que ha atendido el departamento:</strong> <span th:text="${totalReportesAtendidos}">0</span></p>
+                    <p><strong>Total Reportes Asignados al departamento:</strong> <span th:text="${totalAsignados}">0</span></p>
+                    <p><strong>Total Reportes Solucionados por el departamento:</strong> <span th:text="${totalSolucionados}">0</span></p>
+                    <p><strong>Total Reportes Rechazados por el departamento:</strong> <span th:text="${totalRechazados}">0</span></p>
+                </div>
+            </section>
+
+            <!-- Sección 2: Reportes -->
+            <section id="view-reportes" class="vista-seccion" style="display: none;">
+                <h2>Gestión de Reportes del Departamento</h2>
+
+                <!-- Tabla 1: Reportes en estado ASIGNADO -->
+                <h3>Reportes Asignados</h3>
+                <table id="tabla-reportes-asignados" border="1">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Categoría</th>
+                            <th>Fecha de creación</th>
+                            <th>Estado</th>
+                            <th>Departamento asignado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${reportesAsignados}">
+                            <td th:text="${r.titulo}">Título</td>
+                            <td th:text="${r.categoria != null ? r.categoria.etiqueta : 'Sin categoría'}">Categoría</td>
+                            <td th:text="${r.fechaCreacionFormateada}">Fecha</td>
+                            <td th:text="${r.estado}">ASIGNADO</td>
+                            <td th:text="${r.departamento != null ? r.departamento.nombre : 'Sin asignar'}">Departamento</td>
+                            <td>
+                                <a th:href="@{/departamento/reporte/{id}(id=${r.id})}" title="Ver detalles completos">Ver detalles</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(reportesAsignados)}">
+                            <td colspan="6">No hay reportes en estado ASIGNADO.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <br>
+
+                <!-- Tabla 2: Reportes en estado SOLUCIONADO -->
+                <h3>Reportes Solucionados</h3>
+                <table id="tabla-reportes-solucionados" border="1">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Categoría</th>
+                            <th>Fecha de creación</th>
+                            <th>Estado</th>
+                            <th>Departamento asignado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${reportesSolucionados}">
+                            <td th:text="${r.titulo}">Título</td>
+                            <td th:text="${r.categoria != null ? r.categoria.etiqueta : 'Sin categoría'}">Categoría</td>
+                            <td th:text="${r.fechaCreacionFormateada}">Fecha</td>
+                            <td th:text="${r.estado}">SOLUCIONADO</td>
+                            <td th:text="${r.departamento != null ? r.departamento.nombre : 'Sin asignar'}">Departamento</td>
+                            <td>
+                                <a th:href="@{/departamento/reporte/{id}(id=${r.id})}" title="Ver detalles completos">Ver detalles</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(reportesSolucionados)}">
+                            <td colspan="6">No hay reportes en estado SOLUCIONADO.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <br>
+
+                <!-- Tabla 3: Reportes en estado RECHAZADO -->
+                <h3>Reportes Rechazados</h3>
+                <table id="tabla-reportes-rechazados" border="1">
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Categoría</th>
+                            <th>Fecha de creación</th>
+                            <th>Estado</th>
+                            <th>Departamento asignado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${reportesRechazados}">
+                            <td th:text="${r.titulo}">Título</td>
+                            <td th:text="${r.categoria != null ? r.categoria.etiqueta : 'Sin categoría'}">Categoría</td>
+                            <td th:text="${r.fechaCreacionFormateada}">Fecha</td>
+                            <td th:text="${r.estado}">RECHAZADO</td>
+                            <td th:text="${r.departamento != null ? r.departamento.nombre : 'Sin asignar'}">Departamento</td>
+                            <td>
+                                <a th:href="@{/departamento/reporte/{id}(id=${r.id})}" title="Ver detalles completos">Ver detalles</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(reportesRechazados)}">
+                            <td colspan="6">No hay reportes en estado RECHAZADO.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        function switchView(vista) {
+            document.querySelectorAll('.vista-seccion').forEach((sec) => {
+                sec.style.display = 'none';
+            });
+            const activa = document.getElementById(`view-${vista}`);
+            if (activa) {
+                activa.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

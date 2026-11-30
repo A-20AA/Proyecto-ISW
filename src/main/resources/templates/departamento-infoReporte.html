@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Información del Reporte - Departamento</title>
+</head>
+<body>
+    <header>
+        <a th:href="@{/departamento/inicio}">Regresar a inicio</a>
+        <h1 th:text="${reporte.titulo}">Título</h1>
+    </header>
+
+    <main>
+        <div th:if="${success != null}">
+            <p th:text="${success}"></p>
+        </div>
+        <div th:if="${error != null}">
+            <p th:text="${error}"></p>
+        </div>
+        <div id="mensaje-ajax"></div>
+
+        <!-- Datos del reporte, foto y votos -->
+        <section id="datos-reporte">
+            <h2>Datos del reporte</h2>
+            <p><strong>ID:</strong> <span th:text="${reporte.id}"></span></p>
+            <p><strong>Autor:</strong> <span th:text="${reporte.alumno != null ? reporte.alumno.nombre + ' ' + reporte.alumno.apellidos : 'Anónimo'}"></span></p>
+            <p><strong>Fecha de creación:</strong> <span th:text="${reporte.fechaCreacionFormateada}"></span></p>
+            <p><strong>Departamento asignado:</strong> <span th:text="${reporte.departamento != null ? reporte.departamento.nombre : 'Sin asignar'}"></span></p>
+            <p><strong>Estado:</strong> <span id="texto-estado" th:text="${reporte.estado}">ASIGNADO</span></p>
+            <p><strong>Categoría:</strong> <span th:text="${reporte.categoria != null ? reporte.categoria.etiqueta : 'Sin categoría'}"></span></p>
+            <p><strong>Visibilidad:</strong> <span th:text="${reporte.visibilidad}"></span></p>
+            <p><strong>Ubicación:</strong> <span th:text="${reporte.ubicacion}"></span></p>
+            <p><strong>Descripción:</strong> <span th:text="${reporte.descripcion}"></span></p>
+
+            <div th:if="${reporte.rutaFotoPublicacion != null and !#strings.isEmpty(reporte.rutaFotoPublicacion)}">
+                <img th:src="@{${reporte.rutaFotoPublicacion}}" alt="Foto del reporte" width="300">
+            </div>
+
+            <p>
+                <strong>Votos positivos:</strong> <span th:text="${cantidadVotosPositivos}">0</span>
+                | <strong>Votos negativos:</strong> <span th:text="${cantidadVotosNegativos}">0</span>
+            </p>
+        </section>
+
+        <hr>
+
+        <!-- Cambio de estado del reporte -->
+        <section id="gestion-estado">
+            <h2>Cambiar estado del reporte</h2>
+
+            <form id="form-cambiar-estado" th:attr="data-reporte-id=${reporte.id}">
+                <label for="estado">Estado del reporte:</label>
+                <select id="estado" name="estado" required>
+                    <option value="ASIGNADO" th:selected="${reporte.estado != null and reporte.estado.name() == 'ASIGNADO'}">ASIGNADO</option>
+                    <option value="SOLUCIONADO" th:selected="${reporte.estado != null and reporte.estado.name() == 'SOLUCIONADO'}">SOLUCIONADO</option>
+                    <option value="RECHAZADO" th:selected="${reporte.estado != null and reporte.estado.name() == 'RECHAZADO'}">RECHAZADO</option>
+                </select>
+                <button type="submit">Cambiar estado</button>
+            </form>
+        </section>
+
+        <hr>
+
+        <!-- Comentarios -->
+        <section id="comentarios">
+            <h2>Comentarios (<span id="total-comentarios" th:text="${#lists.size(comentarios)}">0</span>)</h2>
+
+            <form id="form-comentario" th:attr="data-reporte-id=${reporte.id}">
+                <label for="contenido">Agregar comentario:</label>
+                <textarea id="contenido" name="contenido" rows="3" maxlength="1000" required></textarea>
+                <button type="submit">Comentar</button>
+            </form>
+
+            <ul id="lista-comentarios">
+                <li th:each="c : ${comentarios}" th:attr="data-comentario-id=${c.id}">
+                    <span class="avatar-comentario"
+                          th:attr="
+                              data-foto=${c.alumno != null ? c.alumno.rutaFotoPerfil : ''},
+                              data-texto=${
+                                  c.alumno != null ? c.alumno.nombre + ' ' + c.alumno.apellidos :
+                                  c.administrador != null ? c.administrador.username :
+                                  c.departamento != null ? c.departamento.nombre :
+                                  'AN'
+                              }
+                          ">
+                    </span>
+                    <strong th:text="${
+                        c.alumno != null ? c.alumno.nombre + ' ' + c.alumno.apellidos :
+                        c.administrador != null ? c.administrador.username + ' (Administrador)' :
+                        c.departamento != null ? c.departamento.nombre + ' (Departamento)' :
+                        'Anónimo'
+                    }">Autor</strong>:
+                    <span th:text="${c.contenido}">Comentario</span>
+                    <small th:text="${c.fechaFormateada}"></small>
+                    <button type="button"
+                            class="btn-eliminar-comentario"
+                            th:if="${c.departamento != null and c.departamento.id == departamento.id}"
+                            th:attr="data-comentario-id=${c.id}">
+                        Eliminar
+                    </button>
+                </li>
+            </ul>
+        </section>
+    </main>
+
+    <script>
+        const listaComentarios = document.getElementById('lista-comentarios');
+        const totalComentariosEl = document.getElementById('total-comentarios');
+        const textoEstadoEl = document.getElementById('texto-estado');
+        const selectEstadoEl = document.getElementById('estado');
+        const mensajeAjaxEl = document.getElementById('mensaje-ajax');
+
+        function mostrarMensaje(texto) {
+            if (mensajeAjaxEl) {
+                mensajeAjaxEl.textContent = texto || '';
+            }
+        }
+
+        function colorAleatorio() {
+            const hue = Math.floor(Math.random() * 360);
+            return `hsl(${hue}, 65%, 45%)`;
+        }
+
+        function obtenerIniciales(texto) {
+            const textoLimpio = (texto || '').replace(/\(.*?\)/g, '').trim();
+            if (!textoLimpio) return 'DP';
+            const partes = textoLimpio.split(/\s+/);
+            if (partes.length >= 2) {
+                return `${partes[0].charAt(0)}${partes[1].charAt(0)}`.toUpperCase();
+            }
+            return textoLimpio.substring(0, Math.min(2, textoLimpio.length)).toUpperCase();
+        }
+
+        function construirAvatar(foto, texto) {
+            const cont = document.createElement('span');
+            if (foto && foto.trim() !== '') {
+                const img = document.createElement('img');
+                img.src = foto;
+                img.alt = 'Foto de perfil';
+                img.width = 28;
+                img.height = 28;
+                cont.appendChild(img);
+            } else {
+                const badge = document.createElement('span');
+                badge.textContent = obtenerIniciales(texto);
+                badge.style.display = 'inline-flex';
+                badge.style.alignItems = 'center';
+                badge.style.justifyContent = 'center';
+                badge.style.width = '28px';
+                badge.style.height = '28px';
+                badge.style.borderRadius = '50%';
+                badge.style.color = '#ffffff';
+                badge.style.fontSize = '12px';
+                badge.style.fontWeight = 'bold';
+                badge.style.backgroundColor = colorAleatorio();
+                cont.appendChild(badge);
+            }
+            return cont;
+        }
+
+        document.querySelectorAll('.avatar-comentario').forEach((el) => {
+            const avatar = construirAvatar(el.dataset.foto, el.dataset.texto);
+            el.replaceWith(avatar);
+        });
+
+        const formCambiarEstado = document.getElementById('form-cambiar-estado');
+        if (formCambiarEstado) {
+            formCambiarEstado.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const reporteId = formCambiarEstado.dataset.reporteId;
+                const estado = selectEstadoEl.value;
+                if (!estado) return;
+
+                const params = new URLSearchParams({ estado });
+                const res = await fetch(`/departamento/reporte/${reporteId}/estado`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params
+                });
+                const data = await res.json();
+
+                if (res.ok && data.actualizado) {
+                    if (textoEstadoEl && data.estado) {
+                        textoEstadoEl.textContent = data.estado;
+                    }
+                    mostrarMensaje(data.mensaje || 'Estado actualizado correctamente.');
+                } else {
+                    alert(data.error || 'No se pudo cambiar el estado.');
+                }
+            });
+        }
+
+        function asignarEliminar(btn) {
+            btn.addEventListener('click', async () => {
+                const comentarioId = btn.dataset.comentarioId;
+                const res = await fetch(`/departamento/comentario/${comentarioId}/eliminar`, {
+                    method: 'POST'
+                });
+                const data = await res.json();
+
+                if (res.ok && data.eliminado) {
+                    const item = listaComentarios.querySelector(`li[data-comentario-id="${comentarioId}"]`);
+                    if (item) item.remove();
+                    if (data.cantidadComentarios !== undefined) {
+                        totalComentariosEl.textContent = data.cantidadComentarios;
+                    }
+                } else {
+                    alert(data.error || 'No se pudo eliminar el comentario.');
+                }
+            });
+        }
+
+        document.querySelectorAll('.btn-eliminar-comentario').forEach(asignarEliminar);
+
+        const formComentario = document.getElementById('form-comentario');
+        if (formComentario) {
+            formComentario.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const reporteId = formComentario.dataset.reporteId;
+                const textarea = document.getElementById('contenido');
+                const contenido = textarea.value.trim();
+                if (!contenido) return;
+
+                const params = new URLSearchParams({ contenido });
+                const res = await fetch(`/departamento/reporte/${reporteId}/comentar`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params
+                });
+                const data = await res.json();
+
+                if (res.ok) {
+                    const li = document.createElement('li');
+                    if (data.comentarioId) {
+                        li.dataset.comentarioId = data.comentarioId;
+                    }
+
+                    const avatar = construirAvatar('', data.autor || 'DP');
+                    const autor = document.createElement('strong');
+                    autor.textContent = data.autor;
+
+                    const texto = document.createElement('span');
+                    texto.textContent = ` ${data.contenido} `;
+
+                    const fecha = document.createElement('small');
+                    fecha.textContent = data.fecha || '';
+
+                    li.appendChild(avatar);
+                    li.appendChild(document.createTextNode(' '));
+                    li.appendChild(autor);
+                    li.appendChild(texto);
+                    li.appendChild(fecha);
+
+                    if (data.comentarioId && data.esPropio) {
+                        const btnEliminar = document.createElement('button');
+                        btnEliminar.type = 'button';
+                        btnEliminar.className = 'btn-eliminar-comentario';
+                        btnEliminar.dataset.comentarioId = data.comentarioId;
+                        btnEliminar.textContent = 'Eliminar';
+                        asignarEliminar(btnEliminar);
+                        li.appendChild(document.createTextNode(' '));
+                        li.appendChild(btnEliminar);
+                    }
+
+                    listaComentarios.appendChild(li);
+                    textarea.value = '';
+
+                    if (data.cantidadComentarios !== undefined) {
+                        totalComentariosEl.textContent = data.cantidadComentarios;
+                    }
+                } else {
+                    alert(data.error || 'Error al agregar comentario.');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
