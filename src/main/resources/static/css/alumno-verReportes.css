@@ -1,0 +1,285 @@
+
+.mis .topbar,
+.mis main {
+    max-width: 1380px;
+}
+
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 1.15rem;
+    padding: 0.5rem 1.15rem 0.5rem 0.8rem;
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    background: var(--bg-card);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: var(--shadow-soft);
+    color: var(--text-main);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.25s var(--ease-spring), border-color 0.25s ease, color 0.2s ease, background 0.25s ease;
+}
+
+.back-link:hover {
+    transform: translateX(-3px);
+    border-color: var(--accent);
+    background: var(--bg-card-elevated);
+    color: var(--accent-strong);
+}
+
+.topbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.75rem;
+}
+
+.topbar-row h1 {
+    margin-bottom: 0;
+}
+
+/* Cuadrícula bento */
+#mis-reportes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 345px), 1fr));
+    gap: 1.35rem;
+}
+
+/* Colores de estado: Naranja (PENDIENTE), Azul (ASIGNADO), Verde (RESUELTO) */
+.tarjeta-reporte {
+    --st-main: #2589BD;
+    --st-tint: rgba(37, 137, 189, 0.12);
+    --st-line: rgba(37, 137, 189, 0.28);
+    --st-ring: rgba(37, 137, 189, 0.14);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 1.45rem;
+    border-radius: 28px;
+    border: 1px solid var(--st-line);
+    background: var(--bg-card) !important;
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    box-shadow: var(--shadow-soft), 0 0 0 3px var(--st-ring);
+    transition: transform 0.32s var(--ease), border-color 0.28s ease, box-shadow 0.32s ease;
+}
+
+.tarjeta-reporte[data-estado="PENDIENTE"] {
+    --st-main: #E87A1E;
+    --st-tint: rgba(232, 122, 30, 0.12);
+    --st-line: rgba(232, 122, 30, 0.28);
+    --st-ring: rgba(232, 122, 30, 0.14);
+}
+
+.tarjeta-reporte[data-estado="ASIGNADO"] {
+    --st-main: #2589BD;
+    --st-tint: rgba(37, 137, 189, 0.12);
+    --st-line: rgba(37, 137, 189, 0.28);
+    --st-ring: rgba(37, 137, 189, 0.14);
+}
+
+.tarjeta-reporte[data-estado="RESUELTO"] {
+    --st-main: #1BA362;
+    --st-tint: rgba(27, 163, 98, 0.12);
+    --st-line: rgba(27, 163, 98, 0.28);
+    --st-ring: rgba(27, 163, 98, 0.14);
+}
+
+body.dark-mode .tarjeta-reporte {
+    background: linear-gradient(160deg, rgba(28, 34, 48, 0.9) 0%, rgba(15, 19, 28, 0.94) 100%) !important;
+    box-shadow: 0 24px 50px -16px rgba(0, 0, 0, 0.72), 0 0 0 3px var(--st-ring);
+}
+
+body.dark-mode .tarjeta-reporte[data-estado="PENDIENTE"] {
+    --st-main: #FF9838;
+    --st-tint: rgba(255, 152, 56, 0.13);
+    --st-line: rgba(255, 152, 56, 0.28);
+    --st-ring: rgba(255, 152, 56, 0.13);
+}
+
+body.dark-mode .tarjeta-reporte[data-estado="ASIGNADO"] {
+    --st-main: #4AB8F5;
+    --st-tint: rgba(74, 184, 245, 0.13);
+    --st-line: rgba(74, 184, 245, 0.28);
+    --st-ring: rgba(74, 184, 245, 0.13);
+}
+
+body.dark-mode .tarjeta-reporte[data-estado="RESUELTO"] {
+    --st-main: #38D98E;
+    --st-tint: rgba(56, 217, 142, 0.13);
+    --st-line: rgba(56, 217, 142, 0.28);
+    --st-ring: rgba(56, 217, 142, 0.13);
+}
+
+.tarjeta-reporte:hover {
+    transform: translateY(-4px);
+    border-color: var(--st-main);
+    box-shadow: var(--shadow-soft), 0 0 0 4px var(--st-ring);
+}
+
+/* Fila superior: chips y estado con punto suave */
+.tarjeta-reporte .report-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 1rem;
+}
+
+.tarjeta-reporte .chip-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--st-tint) !important;
+    color: var(--st-main) !important;
+    border: 1px solid var(--st-line) !important;
+    font-weight: 800;
+}
+
+.tarjeta-reporte .chip-estado::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--st-main);
+}
+
+/* Título */
+.tarjeta-reporte h3 {
+    margin-bottom: 1rem;
+    font-size: 1.24rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.tarjeta-reporte h3 a {
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.tarjeta-reporte h3 a:hover {
+    color: var(--st-main);
+}
+
+/* Sub-módulo de detalles tipo ficha técnica */
+.card-info {
+    margin-bottom: 0.9rem;
+    padding: 0.85rem 1rem;
+    border-radius: 20px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-subtle);
+}
+
+body.dark-mode .card-info {
+    background: rgba(11, 14, 21, 0.65);
+    border-color: rgba(255, 255, 255, 0.06);
+}
+
+.card-info p {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-size: 0.83rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.card-info p:last-child {
+    border-bottom: none;
+}
+
+.card-info strong {
+    flex: none;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.card-info span {
+    text-align: right;
+}
+
+/* Sub-módulo bento de métricas */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin-top: auto;
+    margin-bottom: 1rem;
+    padding: 0.45rem;
+    border-radius: 20px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-subtle);
+}
+
+body.dark-mode .stats {
+    background: rgba(11, 14, 21, 0.72);
+    border-color: rgba(255, 255, 255, 0.06);
+}
+
+.stat {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    padding: 0.65rem 0.35rem;
+    border-radius: 15px;
+    background: transparent;
+    text-align: center;
+    transition: background 0.2s ease, transform 0.2s var(--ease-spring);
+}
+
+.stat:hover {
+    background: var(--st-tint);
+    transform: translateY(-1px);
+}
+
+.stat > span {
+    font-size: 1.28rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--st-main);
+}
+
+.stat strong {
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text-muted);
+}
+
+.card-link {
+    align-self: flex-start;
+    border-color: var(--st-line);
+}
+
+.card-link:hover {
+    border-color: var(--st-main);
+    background: var(--st-tint);
+    color: var(--st-main);
+}
+
+@media (max-width: 700px) {
+    .tarjeta-reporte {
+        padding: 1.25rem;
+        border-radius: 24px;
+    }
+    .topbar-row .cta-link,
+    .topbar-row .btn-cta {
+        width: 100%;
+    }
+    .topbar-row .btn-cta {
+        justify-content: space-between;
+    }
+}

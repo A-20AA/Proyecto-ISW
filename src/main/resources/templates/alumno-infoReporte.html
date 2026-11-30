@@ -4,145 +4,607 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Información del Reporte</title>
+    <link rel="icon" type="image/png" th:href="@{/img/logoESCOM.png}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/alumno-inicio.css}">
+    <link rel="stylesheet" th:href="@{/css/alumno-formularios.css}">
+    <link rel="stylesheet" th:href="@{/css/alumno-infoReporte.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" />
 </head>
-<body>
-    <header>
-        <a th:href="@{/alumno/inicio}">Regresar a inicio</a>
-        <a th:href="@{/alumno/verReportes}">Mis reportes</a>
-        <h1 th:text="${reporte.titulo}">Título</h1>
-    </header>
-
-    <main>
-        <div th:if="${success != null}">
-            <p th:text="${success}"></p>
-        </div>
-        <div th:if="${error != null}">
-            <p th:text="${error}"></p>
+<body class="info">
+    <nav class="sidebar" aria-label="Navegación del alumno">
+        <div class="side-brand">
+            <span class="brand-dot"></span>
+            <span class="side-label">SIGER <strong>ESCOM</strong></span>
         </div>
 
-        <!-- Datos del reporte -->
-        <section id="datos-reporte">
-            <h2>Datos del reporte</h2>
-            <p><strong>ID:</strong> <span th:text="${reporte.id}"></span></p>
-            <p><strong>Autor:</strong> <span th:text="${reporte.alumno != null ? reporte.alumno.nombre + ' ' + reporte.alumno.apellidos : 'Anónimo'}"></span></p>
-            <p><strong>Fecha de creación:</strong> <span th:text="${reporte.fechaCreacionFormateada}"></span></p>
-            <p><strong>Departamento asignado:</strong> <span th:text="${reporte.departamento != null ? reporte.departamento.nombre : 'Sin asignar'}"></span></p>
-            <p><strong>Estado:</strong> <span th:text="${reporte.estado}"></span></p>
-            <p><strong>Categoría:</strong> <span th:text="${reporte.categoria.etiqueta}"></span></p>
-            <p><strong>Visibilidad:</strong> <span th:text="${reporte.visibilidad}"></span></p>
-            <p><strong>Ubicación:</strong> <span th:text="${reporte.ubicacion}"></span></p>
-            <p><strong>Descripción:</strong> <span th:text="${reporte.descripcion}"></span></p>
+        <a th:href="@{/alumno/inicio}" class="side-link">
+            <span class="material-symbols-outlined">home</span>
+            <span class="side-label">Inicio</span>
+        </a>
+        <a th:href="@{/alumno/editar-perfil}" class="side-link">
+            <span class="material-symbols-outlined">manage_accounts</span>
+            <span class="side-label">Editar perfil</span>
+        </a>
+        <a th:href="@{/alumno/verReportes}" class="side-link active">
+            <span class="material-symbols-outlined">assignment</span>
+            <span class="side-label">Mis reportes</span>
+        </a>
+        <a th:href="@{/alumno/crear-reporte}" class="side-link">
+            <span class="material-symbols-outlined">add_circle</span>
+            <span class="side-label">Nuevo reporte</span>
+        </a>
 
-            <div th:if="${reporte.rutaFotoPublicacion != null and !#strings.isEmpty(reporte.rutaFotoPublicacion)}">
-                <img th:src="@{${reporte.rutaFotoPublicacion}}" alt="Foto del reporte" width="300">
+        <div class="side-spacer"></div>
+
+        <button type="button" id="theme-toggle" class="side-link" aria-label="Cambiar modo de color">
+            <span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
+            <span class="side-label">Cambiar tema</span>
+        </button>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="side-link">
+                <span class="material-symbols-outlined">logout</span>
+                <span class="side-label">Cerrar sesión</span>
+            </button>
+        </form>
+    </nav>
+
+    <div class="shell">
+        <header class="topbar">
+            <div class="topbar-links">
+                <a th:href="@{/alumno/inicio}" class="back-link">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                    <span>Regresar a inicio</span>
+                </a>
+                <a th:href="@{/alumno/verReportes}" class="back-link">
+                    <span class="material-symbols-outlined">assignment</span>
+                    <span>Mis reportes</span>
+                </a>
+            </div>
+            <h1 th:text="${reporte.titulo}">Título</h1>
+        </header>
+
+        <main>
+            <!-- Flash messages ocultos/respaldo para lectura desde Thymeleaf hacia el modal -->
+            <div th:if="${success != null}" class="flash flash-ok" data-thymeleaf-alert="success" hidden>
+                <span class="material-symbols-outlined">check_circle</span>
+                <p th:text="${success}"></p>
+            </div>
+            <div th:if="${error != null}" class="flash flash-error" data-thymeleaf-alert="error" hidden>
+                <span class="material-symbols-outlined">error</span>
+                <p th:text="${error}"></p>
             </div>
 
-            <p>
-                <strong>Votos positivos:</strong> <span th:text="${cantidadVotosPositivos}">0</span>
-                | <strong>Votos negativos:</strong> <span th:text="${cantidadVotosNegativos}">0</span>
-            </p>
-        </section>
+            <div class="info-grid">
+                <div class="info-main">
+                    <!-- Datos del reporte -->
+                    <section id="datos-reporte" th:attr="data-estado=${reporte.estado}">
+                        <h2>Datos del reporte</h2>
 
-        <!-- Editar y eliminar si el reporte es del alumno en sesión y está PENDIENTE -->
-        <section id="gestion-reporte"
-                 th:if="${reporte.alumno != null and reporte.alumno.id == alumno.id and reporte.estado.name() == 'PENDIENTE'}">
-            <hr>
-            <h2>Editar reporte</h2>
+                        <div class="report-meta">
+                            <span class="chip chip-estado" th:attr="data-estado=${reporte.estado}"><strong>Estado:</strong> <span th:text="${reporte.estado}"></span></span>
+                            <span class="chip"><strong>Categoría:</strong> <span th:text="${reporte.categoria.etiqueta}"></span></span>
+                            <span class="chip"><strong>Visibilidad:</strong> <span th:text="${reporte.visibilidad}"></span></span>
+                        </div>
 
-            <form th:action="@{/alumno/reporte/{id}/editar(id=${reporte.id})}" method="post" enctype="multipart/form-data">
-                <label for="titulo">Título:</label>
-                <input type="text" id="titulo" name="titulo" th:value="${reporte.titulo}" required>
+                        <div class="meta-grid">
+                            <p><strong>ID:</strong> <span th:text="${reporte.id}"></span></p>
+                            <p><strong>Autor:</strong> <span th:text="${reporte.alumno != null ? reporte.alumno.nombre + ' ' + reporte.alumno.apellidos : 'Anónimo'}"></span></p>
+                            <p><strong>Fecha de creación:</strong> <span th:text="${reporte.fechaCreacionFormateada}"></span></p>
+                            <p><strong>Departamento asignado:</strong> <span th:text="${reporte.departamento != null ? reporte.departamento.nombre : 'Sin asignar'}"></span></p>
+                            <p class="meta-wide"><strong>Ubicación:</strong> <span th:text="${reporte.ubicacion}"></span></p>
+                        </div>
 
-                <label for="descripcion">Descripción:</label>
-                <textarea id="descripcion" name="descripcion" rows="4" th:text="${reporte.descripcion}" required></textarea>
+                        <p class="reporte-desc"><strong>Descripción:</strong> <span th:text="${reporte.descripcion}"></span></p>
 
-                <label for="categoria">Categoría:</label>
-                <select id="categoria" name="categoria" required>
-                    <option th:each="cat : ${categorias}"
-                            th:value="${cat}"
-                            th:text="${cat.etiqueta}"
-                            th:selected="${cat == reporte.categoria}">
-                    </option>
-                </select>
+                        <div class="reporte-foto" th:if="${reporte.rutaFotoPublicacion != null and !#strings.isEmpty(reporte.rutaFotoPublicacion)}">
+                            <img th:src="@{${reporte.rutaFotoPublicacion}}" alt="Foto del reporte" width="300">
+                        </div>
 
-                <label for="ubicacion">Ubicación:</label>
-                <input type="text" id="ubicacion" name="ubicacion" th:value="${reporte.ubicacion}" required>
+                        <p class="votes">
+                            <span class="vote-pill vote-up">
+                                <span class="material-symbols-outlined">thumb_up</span>
+                                <strong>Votos positivos:</strong> <span th:text="${cantidadVotosPositivos}">0</span>
+                            </span>
+                            <span class="vote-pill vote-down">
+                                <span class="material-symbols-outlined">thumb_down</span>
+                                <strong>Votos negativos:</strong> <span th:text="${cantidadVotosNegativos}">0</span>
+                            </span>
+                        </p>
+                    </section>
 
-                <label for="visibilidad">Visibilidad:</label>
-                <select id="visibilidad" name="visibilidad" required>
-                    <option th:each="vis : ${visibilidades}"
-                            th:value="${vis}"
-                            th:text="${vis}"
-                            th:selected="${vis == reporte.visibilidad}">
-                    </option>
-                </select>
+                    <!-- Editar y eliminar si el reporte es del alumno en sesión y está PENDIENTE -->
+                    <section id="gestion-reporte"
+                             th:if="${reporte.alumno != null and reporte.alumno.id == alumno.id and reporte.estado.name() == 'PENDIENTE'}">
+                        <h2>Editar reporte</h2>
 
-                <label for="foto">Fotografía (opcional):</label>
-                <input type="file" id="foto" name="foto" accept="image/*">
+                        <form id="form-editar-reporte"
+                              th:action="@{/alumno/reporte/{id}/editar(id=${reporte.id})}"
+                              method="post"
+                              enctype="multipart/form-data"
+                              class="form-grid"
+                              novalidate>
+                            <div class="field field-wide">
+                                <label for="titulo">Título:</label>
+                                <div class="input-box">
+                                    <input type="text" id="titulo" name="titulo" th:value="${reporte.titulo}" maxlength="160">
+                                </div>
+                            </div>
 
-                <button type="submit">Guardar cambios</button>
-            </form>
+                            <div class="field field-wide">
+                                <label for="descripcion">Descripción:</label>
+                                <div class="input-box">
+                                    <textarea id="descripcion" name="descripcion" rows="4" maxlength="2000" th:text="${reporte.descripcion}"></textarea>
+                                </div>
+                            </div>
 
-            <h3>Eliminar reporte</h3>
-            <form th:action="@{/alumno/reporte/{id}/eliminar(id=${reporte.id})}" method="post"
-                  onsubmit="return confirm('¿Seguro que deseas eliminar este reporte?');">
-                <button type="submit">Eliminar reporte</button>
-            </form>
-        </section>
+                            <div class="field">
+                                <label for="categoria">Categoría:</label>
+                                <div class="input-box">
+                                    <select id="categoria" name="categoria">
+                                        <option th:each="cat : ${categorias}"
+                                                th:value="${cat}"
+                                                th:text="${cat.etiqueta}"
+                                                th:selected="${cat == reporte.categoria}">
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
 
-        <hr>
+                            <div class="field">
+                                <label for="ubicacion">Ubicación:</label>
+                                <div class="input-box">
+                                    <input type="text" id="ubicacion" name="ubicacion" th:value="${reporte.ubicacion}" maxlength="200">
+                                </div>
+                            </div>
 
-        <!-- Comentarios -->
-        <section id="comentarios">
-            <h2>Comentarios (<span id="total-comentarios" th:text="${#lists.size(comentarios)}">0</span>)</h2>
+                            <div class="field">
+                                <label for="visibilidad">Visibilidad:</label>
+                                <div class="input-box">
+                                    <select id="visibilidad" name="visibilidad">
+                                        <option th:each="vis : ${visibilidades}"
+                                                th:value="${vis}"
+                                                th:text="${vis}"
+                                                th:selected="${vis == reporte.visibilidad}">
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
 
-            <form id="form-comentario" th:attr="data-reporte-id=${reporte.id}">
-                <label for="contenido">Agregar comentario:</label>
-                <textarea id="contenido" name="contenido" rows="3" maxlength="1000" required></textarea>
-                <button type="submit">Comentar</button>
-            </form>
+                            <div class="field">
+                                <label for="foto">Fotografía (opcional):</label>
+                                <div class="input-box">
+                                    <input type="file" id="foto" name="foto" accept="image/*">
+                                </div>
+                            </div>
 
-            <ul id="lista-comentarios">
-                <li th:each="c : ${comentarios}" th:attr="data-comentario-id=${c.id}">
-                    <strong th:text="${
-                        c.alumno != null ? c.alumno.nombre + ' ' + c.alumno.apellidos :
-                        c.administrador != null ? c.administrador.username + ' (Administrador)' :
-                        c.departamento != null ? c.departamento.nombre + ' (Departamento)' :
-                        'Anónimo'
-                    }">Autor</strong>:
-                    <span th:text="${c.contenido}">Comentario</span>
-                    <small th:text="${c.fechaFormateada}"></small>
-                    <button type="button"
-                            class="btn-eliminar-comentario"
-                            th:if="${c.alumno != null and c.alumno.id == alumno.id}"
-                            th:attr="data-comentario-id=${c.id}">
-                        Eliminar
-                    </button>
-                </li>
-            </ul>
-        </section>
-    </main>
+                            <div class="form-actions">
+                                <button type="submit" class="btn-cta">
+                                    <span>Guardar cambios</span>
+                                    <span class="cta-circle"><span class="material-symbols-outlined">check</span></span>
+                                </button>
+                            </div>
+                        </form>
+
+                        <div class="danger-zone">
+                            <h3>Eliminar reporte</h3>
+                            <form id="form-eliminar-reporte"
+                                  th:action="@{/alumno/reporte/{id}/eliminar(id=${reporte.id})}"
+                                  method="post"
+                                  novalidate>
+                                <button type="submit" class="btn-danger">Eliminar reporte</button>
+                            </form>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Comentarios -->
+                <section id="comentarios">
+                    <h2>Comentarios (<span id="total-comentarios" th:text="${#lists.size(comentarios)}">0</span>)</h2>
+
+                    <form id="form-comentario" th:attr="data-reporte-id=${reporte.id}" novalidate>
+                        <div class="field">
+                            <label for="contenido">Agregar comentario:</label>
+                            <div class="input-box">
+                                <textarea id="contenido" name="contenido" rows="3" maxlength="1000"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-solid">Comentar</button>
+                    </form>
+
+                    <ul id="lista-comentarios">
+                        <li th:each="c : ${comentarios}" th:attr="data-comentario-id=${c.id}">
+                            <strong th:text="${
+                                c.alumno != null ? c.alumno.nombre + ' ' + c.alumno.apellidos :
+                                c.administrador != null ? c.administrador.username + ' (Administrador)' :
+                                c.departamento != null ? c.departamento.nombre + ' (Departamento)' :
+                                'Anónimo'
+                            }">Autor</strong>:
+                            <span th:text="${c.contenido}">Comentario</span>
+                            <small th:text="${c.fechaFormateada}"></small>
+                            <button type="button"
+                                    class="btn-eliminar-comentario"
+                                    th:if="${c.alumno != null and c.alumno.id == alumno.id}"
+                                    th:attr="data-comentario-id=${c.id}">
+                                Eliminar
+                            </button>
+                        </li>
+                    </ul>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal flotante de alerta / confirmación SIGER ESCOM -->
+    <div id="siger-alert-backdrop"
+         class="siger-alert-backdrop"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="siger-alert-title"
+         aria-describedby="siger-alert-message"
+         aria-hidden="true">
+        <div id="siger-alert-modal" class="siger-alert-modal" data-variant="warning">
+            <div class="alert-modal-top">
+                <div class="siger-alert-icon-box" aria-hidden="true">
+                    <span id="siger-alert-icon" class="material-symbols-outlined">warning</span>
+                </div>
+                <button type="button"
+                        id="siger-alert-close"
+                        class="siger-alert-close"
+                        aria-label="Cerrar alerta">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="siger-alert-body">
+                <h2 id="siger-alert-title" class="siger-alert-title">Aviso</h2>
+                <p id="siger-alert-message" class="siger-alert-message"></p>
+            </div>
+
+            <div class="siger-alert-footer">
+                <button type="button" id="siger-alert-cancel" class="siger-alert-cancel" hidden>
+                    Cancelar
+                </button>
+                <button type="button" id="siger-alert-confirm" class="siger-alert-btn">
+                    <span id="siger-alert-btn-label">Entendido</span>
+                    <span class="siger-alert-btn-circle" aria-hidden="true">
+                        <span id="siger-alert-btn-icon" class="material-symbols-outlined">check</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <script>
+        /* ---------------- Tema claro / oscuro ---------------- */
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+
+        function applyTheme(mode) {
+            const isDark = mode === 'dark';
+            document.body.classList.toggle('dark-mode', isDark);
+            themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+            localStorage.setItem('theme', mode);
+        }
+
+        applyTheme(localStorage.getItem('theme') || 'light');
+
+        themeToggle.addEventListener('click', () => {
+            applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
+        });
+
+        /* ---------------- Modal flotante de alerta / confirmación ---------------- */
+        const alertBackdrop = document.getElementById('siger-alert-backdrop');
+        const alertModal = document.getElementById('siger-alert-modal');
+        const alertIcon = document.getElementById('siger-alert-icon');
+        const alertTitle = document.getElementById('siger-alert-title');
+        const alertMessage = document.getElementById('siger-alert-message');
+        const alertCloseBtn = document.getElementById('siger-alert-close');
+        const alertCancelBtn = document.getElementById('siger-alert-cancel');
+        const alertConfirmBtn = document.getElementById('siger-alert-confirm');
+        const alertBtnLabel = document.getElementById('siger-alert-btn-label');
+        const alertBtnIcon = document.getElementById('siger-alert-btn-icon');
+
+        const VARIANT_CONFIG = {
+            error: {
+                icon: 'error',
+                defaultTitle: 'Error'
+            },
+            success: {
+                icon: 'check_circle',
+                defaultTitle: 'Listo'
+            },
+            warning: {
+                icon: 'warning',
+                defaultTitle: 'Atención'
+            }
+        };
+
+        let pendingFocusTarget = null;
+        let pendingConfirmCallback = null;
+
+        function openAlertModal({
+            variant = 'warning',
+            title,
+            message,
+            focusTarget = null,
+            confirmMode = false,
+            confirmText = 'Entendido',
+            confirmIcon = 'check',
+            onConfirm = null
+        }) {
+            const cfg = VARIANT_CONFIG[variant] || VARIANT_CONFIG.warning;
+            pendingFocusTarget = focusTarget || null;
+            pendingConfirmCallback = confirmMode && typeof onConfirm === 'function' ? onConfirm : null;
+
+            alertModal.dataset.variant = variant;
+            alertIcon.textContent = cfg.icon;
+            alertTitle.textContent = title || cfg.defaultTitle;
+            alertMessage.textContent = message || '';
+
+            alertCancelBtn.hidden = !confirmMode;
+            alertBtnLabel.textContent = confirmText;
+            alertBtnIcon.textContent = confirmIcon;
+
+            alertBackdrop.classList.add('is-open');
+            alertBackdrop.setAttribute('aria-hidden', 'false');
+
+            requestAnimationFrame(() => {
+                alertConfirmBtn.focus();
+            });
+        }
+
+        function closeAlertModal({ runConfirm = false } = {}) {
+            if (!alertBackdrop.classList.contains('is-open')) return;
+
+            const callback = pendingConfirmCallback;
+            const targetToFocus = pendingFocusTarget;
+
+            pendingConfirmCallback = null;
+            pendingFocusTarget = null;
+
+            alertBackdrop.classList.remove('is-open');
+            alertBackdrop.setAttribute('aria-hidden', 'true');
+
+            if (runConfirm && callback) {
+                callback();
+                return;
+            }
+
+            if (targetToFocus && typeof targetToFocus.focus === 'function') {
+                requestAnimationFrame(() => {
+                    targetToFocus.focus();
+                });
+            }
+        }
+
+        alertCloseBtn.addEventListener('click', () => closeAlertModal({ runConfirm: false }));
+        alertCancelBtn.addEventListener('click', () => closeAlertModal({ runConfirm: false }));
+        alertConfirmBtn.addEventListener('click', () => closeAlertModal({ runConfirm: true }));
+
+        alertBackdrop.addEventListener('click', (e) => {
+            if (e.target === alertBackdrop) {
+                closeAlertModal({ runConfirm: false });
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && alertBackdrop.classList.contains('is-open')) {
+                e.preventDefault();
+                closeAlertModal({ runConfirm: false });
+            }
+        });
+
+        /* ---------------- Confirmación al eliminar reporte ---------------- */
+        /* ---------------- Confirmación al eliminar reporte ---------------- */
+        const formEliminarReporte = document.getElementById('form-eliminar-reporte');
+        if (formEliminarReporte) {
+            const btnEliminarReporte = formEliminarReporte.querySelector('button[type="submit"]');
+            formEliminarReporte.addEventListener('submit', (e) => {
+                e.preventDefault();
+                openAlertModal({
+                    variant: 'error',
+                    title: 'Eliminar reporte',
+                    message: '¿Seguro que deseas eliminar este reporte? Esta acción no se puede deshacer.',
+                    focusTarget: btnEliminarReporte,
+                    confirmMode: true,
+                    confirmText: 'Entendido, eliminar',
+                    confirmIcon: 'check',
+                    onConfirm: () => {
+                        formEliminarReporte.submit();
+                    }
+                });
+            });
+        }
+
+        /* ---------------- Helpers de validación de campos ---------------- */
+        function markFieldInvalid(control) {
+            if (!control) return;
+            control.classList.add('is-invalid');
+            const box = control.closest('.input-box');
+            if (box) {
+                box.classList.add('is-invalid');
+            }
+        }
+
+        function clearFieldInvalid(control) {
+            if (!control) return;
+            control.classList.remove('is-invalid');
+            const box = control.closest('.input-box');
+            if (box) {
+                box.classList.remove('is-invalid');
+            }
+        }
+
+        function bindClearInvalidListeners(root = document) {
+            root.querySelectorAll('input, textarea, select').forEach((el) => {
+                const handler = () => clearFieldInvalid(el);
+                el.addEventListener('input', handler);
+                el.addEventListener('change', handler);
+            });
+        }
+
+        bindClearInvalidListeners(document);
+
+        /* ---------------- Alertas enviadas desde Thymeleaf ---------------- */
+        (function showThymeleafAlerts() {
+            const errorFlash = document.querySelector('[data-thymeleaf-alert="error"] p');
+            const successFlash = document.querySelector('[data-thymeleaf-alert="success"] p');
+
+            if (errorFlash && errorFlash.textContent.trim()) {
+                openAlertModal({
+                    variant: 'error',
+                    title: 'No se pudo completar la acción',
+                    message: errorFlash.textContent.trim()
+                });
+                return;
+            }
+
+            if (successFlash && successFlash.textContent.trim()) {
+                openAlertModal({
+                    variant: 'success',
+                    title: 'Cambios guardados',
+                    message: successFlash.textContent.trim()
+                });
+            }
+        })();
+
+        /* ---------------- Validación de formulario: Editar reporte ---------------- */
+        const formEditarReporte = document.getElementById('form-editar-reporte');
+        if (formEditarReporte) {
+            formEditarReporte.addEventListener('submit', (e) => {
+                const tituloInput = document.getElementById('titulo');
+                const descripcionInput = document.getElementById('descripcion');
+                const categoriaInput = document.getElementById('categoria');
+                const ubicacionInput = document.getElementById('ubicacion');
+                const visibilidadInput = document.getElementById('visibilidad');
+                const fotoInput = document.getElementById('foto');
+
+                [tituloInput, descripcionInput, categoriaInput, ubicacionInput, visibilidadInput, fotoInput]
+                    .forEach(clearFieldInvalid);
+
+                if (!tituloInput || !tituloInput.value.trim()) {
+                    e.preventDefault();
+                    markFieldInvalid(tituloInput);
+                    openAlertModal({
+                        variant: 'warning',
+                        title: 'Título obligatorio',
+                        message: 'Ingresa un título descriptivo para el reporte antes de guardar los cambios.',
+                        focusTarget: tituloInput
+                    });
+                    return;
+                }
+
+                if (!descripcionInput || !descripcionInput.value.trim()) {
+                    e.preventDefault();
+                    markFieldInvalid(descripcionInput);
+                    openAlertModal({
+                        variant: 'warning',
+                        title: 'Descripción obligatoria',
+                        message: 'Describe brevemente el problema o incidencia del reporte antes de actualizar.',
+                        focusTarget: descripcionInput
+                    });
+                    return;
+                }
+
+                if (!categoriaInput || !categoriaInput.value.trim()) {
+                    e.preventDefault();
+                    markFieldInvalid(categoriaInput);
+                    openAlertModal({
+                        variant: 'warning',
+                        title: 'Categoría requerida',
+                        message: 'Selecciona una categoría válida para clasificar el reporte.',
+                        focusTarget: categoriaInput
+                    });
+                    return;
+                }
+
+                if (!ubicacionInput || !ubicacionInput.value.trim()) {
+                    e.preventDefault();
+                    markFieldInvalid(ubicacionInput);
+                    openAlertModal({
+                        variant: 'warning',
+                        title: 'Ubicación obligatoria',
+                        message: 'Indica el edificio, salón, laboratorio o área donde ocurre el reporte.',
+                        focusTarget: ubicacionInput
+                    });
+                    return;
+                }
+
+                if (!visibilidadInput || !visibilidadInput.value.trim()) {
+                    e.preventDefault();
+                    markFieldInvalid(visibilidadInput);
+                    openAlertModal({
+                        variant: 'warning',
+                        title: 'Visibilidad requerida',
+                        message: 'Elige si el reporte será público o privado.',
+                        focusTarget: visibilidadInput
+                    });
+                    return;
+                }
+
+                if (fotoInput && fotoInput.files && fotoInput.files.length > 0) {
+                    const archivo = fotoInput.files[0];
+                    const maxBytes = 5 * 1024 * 1024; // 5 MB
+                    if (!archivo.type.startsWith('image/')) {
+                        e.preventDefault();
+                        markFieldInvalid(fotoInput);
+                        openAlertModal({
+                            variant: 'error',
+                            title: 'Archivo no válido',
+                            message: 'Solo puedes adjuntar archivos de imagen (JPG, PNG, WEBP, etc.) en la fotografía.',
+                            focusTarget: fotoInput
+                        });
+                        return;
+                    }
+                    if (archivo.size > maxBytes) {
+                        e.preventDefault();
+                        markFieldInvalid(fotoInput);
+                        openAlertModal({
+                            variant: 'warning',
+                            title: 'Imagen demasiado pesada',
+                            message: 'La fotografía supera el límite permitido de 5 MB. Selecciona un archivo más ligero.',
+                            focusTarget: fotoInput
+                        });
+                    }
+                }
+            });
+        }
+
+        /* ---------------- Comentarios (agregar y eliminar) ---------------- */
         const listaComentarios = document.getElementById('lista-comentarios');
         const totalComentariosEl = document.getElementById('total-comentarios');
 
         function asignarEliminar(btn) {
             btn.addEventListener('click', async () => {
                 const comentarioId = btn.dataset.comentarioId;
-                const res = await fetch(`/alumno/comentario/${comentarioId}/eliminar`, {
-                    method: 'POST'
-                });
-                const data = await res.json();
+                try {
+                    const res = await fetch(`/alumno/comentario/${comentarioId}/eliminar`, {
+                        method: 'POST'
+                    });
+                    const data = await res.json();
 
-                if (res.ok && data.eliminado) {
-                    const item = listaComentarios.querySelector(`li[data-comentario-id="${comentarioId}"]`);
-                    if (item) item.remove();
-                    if (data.cantidadComentarios !== undefined) {
-                        totalComentariosEl.textContent = data.cantidadComentarios;
+                    if (res.ok && data.eliminado) {
+                        const item = listaComentarios.querySelector(`li[data-comentario-id="${comentarioId}"]`);
+                        if (item) item.remove();
+                        if (data.cantidadComentarios !== undefined) {
+                            totalComentariosEl.textContent = data.cantidadComentarios;
+                        }
+                    } else {
+                        openAlertModal({
+                            variant: 'error',
+                            title: 'No se pudo eliminar',
+                            message: data.error || 'No se pudo eliminar el comentario seleccionado.'
+                        });
                     }
-                } else {
-                    alert(data.error || 'No se pudo eliminar el comentario.');
+                } catch (err) {
+                    openAlertModal({
+                        variant: 'error',
+                        title: 'Error de conexión',
+                        message: 'Ocurrió un problema al comunicarse con el servidor al intentar eliminar el comentario.'
+                    });
                 }
             });
         }
@@ -155,55 +617,83 @@
                 e.preventDefault();
                 const reporteId = formComentario.dataset.reporteId;
                 const textarea = document.getElementById('contenido');
-                const contenido = textarea.value.trim();
-                if (!contenido) return;
+                const contenido = textarea ? textarea.value.trim() : '';
+
+                clearFieldInvalid(textarea);
+
+                if (!contenido) {
+                    markFieldInvalid(textarea);
+                    openAlertModal({
+                        variant: 'warning',
+                        title: 'Comentario vacío',
+                        message: 'Debes escribir un mensaje antes de publicar un comentario.',
+                        focusTarget: textarea
+                    });
+                    return;
+                }
 
                 const params = new URLSearchParams({ contenido });
-                const res = await fetch(`/alumno/reporte/${reporteId}/comentar`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: params
-                });
-                const data = await res.json();
+                try {
+                    const res = await fetch(`/alumno/reporte/${reporteId}/comentar`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                        body: params
+                    });
+                    const data = await res.json();
 
-                if (res.ok) {
-                    const li = document.createElement('li');
-                    if (data.comentarioId) {
-                        li.dataset.comentarioId = data.comentarioId;
+                    if (res.ok) {
+                        const li = document.createElement('li');
+                        if (data.comentarioId) {
+                            li.dataset.comentarioId = data.comentarioId;
+                        }
+
+                        const autor = document.createElement('strong');
+                        autor.textContent = data.autor;
+
+                        const texto = document.createElement('span');
+                        texto.textContent = ` ${data.contenido} `;
+
+                        const fecha = document.createElement('small');
+                        fecha.textContent = data.fecha || '';
+
+                        li.appendChild(autor);
+                        li.appendChild(texto);
+                        li.appendChild(fecha);
+
+                        if (data.comentarioId && data.esPropio) {
+                            const btnEliminar = document.createElement('button');
+                            btnEliminar.type = 'button';
+                            btnEliminar.className = 'btn-eliminar-comentario';
+                            btnEliminar.dataset.comentarioId = data.comentarioId;
+                            btnEliminar.textContent = 'Eliminar';
+                            asignarEliminar(btnEliminar);
+                            li.appendChild(document.createTextNode(' '));
+                            li.appendChild(btnEliminar);
+                        }
+
+                        listaComentarios.appendChild(li);
+                        textarea.value = '';
+                        clearFieldInvalid(textarea);
+
+                        if (data.cantidadComentarios !== undefined) {
+                            totalComentariosEl.textContent = data.cantidadComentarios;
+                        }
+                    } else {
+                        markFieldInvalid(textarea);
+                        openAlertModal({
+                            variant: 'error',
+                            title: 'Error al comentar',
+                            message: data.error || 'No fue posible publicar tu comentario en este reporte.',
+                            focusTarget: textarea
+                        });
                     }
-
-                    const autor = document.createElement('strong');
-                    autor.textContent = data.autor;
-
-                    const texto = document.createElement('span');
-                    texto.textContent = ` ${data.contenido} `;
-
-                    const fecha = document.createElement('small');
-                    fecha.textContent = data.fecha || '';
-
-                    li.appendChild(autor);
-                    li.appendChild(texto);
-                    li.appendChild(fecha);
-
-                    if (data.comentarioId && data.esPropio) {
-                        const btnEliminar = document.createElement('button');
-                        btnEliminar.type = 'button';
-                        btnEliminar.className = 'btn-eliminar-comentario';
-                        btnEliminar.dataset.comentarioId = data.comentarioId;
-                        btnEliminar.textContent = 'Eliminar';
-                        asignarEliminar(btnEliminar);
-                        li.appendChild(document.createTextNode(' '));
-                        li.appendChild(btnEliminar);
-                    }
-
-                    listaComentarios.appendChild(li);
-                    textarea.value = '';
-
-                    if (data.cantidadComentarios !== undefined) {
-                        totalComentariosEl.textContent = data.cantidadComentarios;
-                    }
-                } else {
-                    alert(data.error || 'Error al agregar comentario.');
+                } catch (err) {
+                    openAlertModal({
+                        variant: 'error',
+                        title: 'Error de conexión',
+                        message: 'No se pudo enviar el comentario. Revisa tu conexión e inténtalo de nuevo.',
+                        focusTarget: textarea
+                    });
                 }
             });
         }

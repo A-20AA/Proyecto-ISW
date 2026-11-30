@@ -4,111 +4,245 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Editar Perfil - Alumno</title>
+    <link rel="icon" type="image/png" th:href="@{/img/logoESCOM.png}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/alumno-inicio.css}">
+    <link rel="stylesheet" th:href="@{/css/alumno-editarPerfil.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" />
 </head>
-<body>
-    <header>
-        <a th:href="@{/alumno/inicio}">Regresar a inicio</a>
-        <h1>Editar perfil</h1>
-    </header>
-
-    <main>
-        <div th:if="${success != null}">
-            <p th:text="${success}"></p>
-        </div>
-        <div th:if="${error != null}">
-            <p th:text="${error}"></p>
+<body class="editar">
+    <nav class="sidebar" aria-label="Navegación del alumno">
+        <div class="side-brand">
+            <span class="brand-dot"></span>
+            <span class="side-label">SIGER <strong>ESCOM</strong></span>
         </div>
 
-        <!-- Foto de perfil o iniciales + cambio de foto -->
-        <section id="foto-perfil">
-            <h2>Foto de perfil</h2>
+        <a th:href="@{/alumno/inicio}" class="side-link">
+            <span class="material-symbols-outlined">home</span>
+            <span class="side-label">Inicio</span>
+        </a>
+        <a th:href="@{/alumno/editar-perfil}" class="side-link active">
+            <span class="material-symbols-outlined">manage_accounts</span>
+            <span class="side-label">Editar perfil</span>
+        </a>
+        <a th:href="@{/alumno/verReportes}" class="side-link">
+            <span class="material-symbols-outlined">assignment</span>
+            <span class="side-label">Mis reportes</span>
+        </a>
+        <a th:href="@{/alumno/crear-reporte}" class="side-link">
+            <span class="material-symbols-outlined">add_circle</span>
+            <span class="side-label">Nuevo reporte</span>
+        </a>
 
-            <img th:if="${alumno.rutaFotoPerfil != null and !#strings.isEmpty(alumno.rutaFotoPerfil)}"
-                 th:src="@{${alumno.rutaFotoPerfil}}"
-                 alt="Foto de perfil"
-                 width="90" height="90">
+        <div class="side-spacer"></div>
 
-            <div th:if="${alumno.rutaFotoPerfil == null or #strings.isEmpty(alumno.rutaFotoPerfil)}"
-                 class="avatar-iniciales">
-                <span th:text="${#strings.substring(alumno.nombre, 0, 1) + #strings.substring(alumno.apellidos, 0, 1)}">IN</span>
+        <button type="button" id="theme-toggle" class="side-link" aria-label="Cambiar modo de color">
+            <span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
+            <span class="side-label">Cambiar tema</span>
+        </button>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="side-link">
+                <span class="material-symbols-outlined">logout</span>
+                <span class="side-label">Cerrar sesión</span>
+            </button>
+        </form>
+    </nav>
+
+    <div class="shell">
+        <header class="topbar">
+            <a th:href="@{/alumno/inicio}" class="back-link">
+                <span class="material-symbols-outlined">arrow_back</span>
+                <span>Regresar a inicio</span>
+            </a>
+            <h1>Editar perfil</h1>
+        </header>
+
+        <main>
+            <!-- Datos de flash attributes de Thymeleaf consumidos por el modal flotante -->
+            <div id="thymeleaf-alerts"
+                 th:attr="data-success=${success != null ? success : ''}, data-error=${error != null ? error : ''}"
+                 hidden></div>
+
+            <div class="perfil-grid">
+                <div class="perfil-col">
+                    <!-- Foto de perfil o iniciales + cambio de foto -->
+                    <section id="foto-perfil">
+                        <h2>Foto de perfil</h2>
+
+                        <img th:if="${alumno.rutaFotoPerfil != null and !#strings.isEmpty(alumno.rutaFotoPerfil)}"
+                             th:src="@{${alumno.rutaFotoPerfil}}"
+                             alt="Foto de perfil"
+                             width="90" height="90">
+
+                        <div th:if="${alumno.rutaFotoPerfil == null or #strings.isEmpty(alumno.rutaFotoPerfil)}"
+                             class="avatar-iniciales">
+                            <span th:text="${#strings.substring(alumno.nombre, 0, 1) + #strings.substring(alumno.apellidos, 0, 1)}">IN</span>
+                        </div>
+
+                        <form id="form-foto-perfil" th:action="@{/alumno/editar-perfil/foto}" method="post" enctype="multipart/form-data" novalidate>
+                            <div class="field">
+                                <label for="fotoAlumno">Cambiar foto de perfil:</label>
+                                <div class="input-box">
+                                    <input type="file" id="fotoAlumno" name="fotoAlumno" accept="image/*" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-solid">Cambiar foto</button>
+                        </form>
+                    </section>
+
+                    <!-- Visualización de credencial -->
+                    <section id="credencial-pdf">
+                        <h2>Credencial del alumno</h2>
+
+                        <div th:if="${alumno.rutaArchivoCredencial != null and !#strings.isEmpty(alumno.rutaArchivoCredencial)}">
+                            <a th:href="@{${alumno.rutaArchivoCredencial}}"
+                               target="_blank"
+                               rel="noopener noreferrer" class="btn-outline cred-link">
+                                <span class="material-symbols-outlined">badge</span>
+                                <span>Ver credencial</span>
+                            </a>
+                        </div>
+
+                        <div th:unless="${alumno.rutaArchivoCredencial != null and !#strings.isEmpty(alumno.rutaArchivoCredencial)}">
+                            <p class="muted">Todavía no tienes una credencial agregada.</p>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Formulario para editar datos -->
+                <section id="datos-perfil">
+                    <h2>Editar datos</h2>
+
+                    <form id="form-datos-perfil" th:action="@{/alumno/editar-perfil/datos}" method="post" enctype="multipart/form-data" class="form-grid" novalidate>
+                        <div class="field">
+                            <label for="nombre">Nombre:</label>
+                            <div class="input-box">
+                                <input type="text" id="nombre" name="nombre" th:value="${alumno.nombre}" required>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="apellidos">Apellidos:</label>
+                            <div class="input-box">
+                                <input type="text" id="apellidos" name="apellidos" th:value="${alumno.apellidos}" required>
+                            </div>
+                        </div>
+
+                        <div class="field field-wide">
+                            <label for="carrera">Carrera:</label>
+                            <div class="input-box">
+                                <select id="carrera" name="carrera" required>
+                                    <option value="" disabled th:selected="${alumno.carrera == null or #strings.isEmpty(alumno.carrera)}">Seleccionar carrera</option>
+                                    <option value="ISC" th:selected="${alumno.carrera == 'ISC'}">Ingeniería en Sistemas Computacionales</option>
+                                    <option value="IA" th:selected="${alumno.carrera == 'IA'}">Ingeniería en Inteligencia Artificial</option>
+                                    <option value="LCD" th:selected="${alumno.carrera == 'LCD'}">Licenciatura en Ciencia de Datos</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="correo">Correo electrónico:</label>
+                            <div class="input-box">
+                                <input type="email" id="correo" name="correo" th:value="${alumno.correo}" required>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="telefono">Teléfono:</label>
+                            <div class="input-box">
+                                <input type="tel" id="telefono" name="telefono" th:value="${alumno.telefono}">
+                            </div>
+                        </div>
+
+                        <div class="field field-wide">
+                            <label for="password">Nueva contraseña (opcional):</label>
+                            <div class="input-box">
+                                <input type="password" id="password" name="password">
+                            </div>
+                        </div>
+
+                        <div class="field field-wide">
+                            <label for="archivoCredencial">Credencial (opcional):</label>
+                            <div class="input-box">
+                                <input type="file" id="archivoCredencial" name="archivoCredencial" accept=".pdf,image/*">
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn-cta">
+                                <span>Actualizar datos</span>
+                                <span class="cta-circle"><span class="material-symbols-outlined">check</span></span>
+                            </button>
+                        </div>
+                    </form>
+                </section>
             </div>
 
-            <form th:action="@{/alumno/editar-perfil/foto}" method="post" enctype="multipart/form-data">
-                <label for="fotoAlumno">Cambiar foto de perfil:</label>
-                <input type="file" id="fotoAlumno" name="fotoAlumno" accept="image/*" required>
-                <button type="submit">Cambiar foto</button>
-            </form>
-        </section>
+            <!-- Eliminar cuenta -->
+            <section id="eliminar-cuenta">
+                <h2>Eliminar cuenta</h2>
+                <form id="form-eliminar-cuenta" th:action="@{/alumno/eliminar-cuenta}" method="post" novalidate>
+                    <div class="field">
+                        <label for="confirmar">Escribe SI para confirmar:</label>
+                        <div class="input-box">
+                            <input type="text" id="confirmar" name="confirmar" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-danger">Eliminar cuenta</button>
+                </form>
+            </section>
+        </main>
+    </div>
 
-        <hr>
-
-        <!-- Formulario para editar datos -->
-        <section id="datos-perfil">
-            <h2>Editar datos</h2>
-
-            <form th:action="@{/alumno/editar-perfil/datos}" method="post" enctype="multipart/form-data">
-                <label for="nombre">Nombre:</label>
-                <input type="text" id="nombre" name="nombre" th:value="${alumno.nombre}" required>
-
-                <label for="apellidos">Apellidos:</label>
-                <input type="text" id="apellidos" name="apellidos" th:value="${alumno.apellidos}" required>
-
-                <label for="carrera">Carrera:</label>
-                <select id="carrera" name="carrera" required>
-                    <option value="" disabled th:selected="${alumno.carrera == null or #strings.isEmpty(alumno.carrera)}">Seleccionar carrera</option>
-                    <option value="ISC" th:selected="${alumno.carrera == 'ISC'}">Ingeniería en Sistemas Computacionales</option>
-                    <option value="IA" th:selected="${alumno.carrera == 'IA'}">Ingeniería en Inteligencia Artificial</option>
-                    <option value="LCD" th:selected="${alumno.carrera == 'LCD'}">Licenciatura en Ciencia de Datos</option>
-                </select>
-
-                <label for="correo">Correo electrónico:</label>
-                <input type="email" id="correo" name="correo" th:value="${alumno.correo}" required>
-
-                <label for="telefono">Teléfono:</label>
-                <input type="tel" id="telefono" name="telefono" th:value="${alumno.telefono}">
-
-                <label for="password">Nueva contraseña (opcional):</label>
-                <input type="password" id="password" name="password">
-
-                <label for="archivoCredencial">Credencial (opcional):</label>
-                <input type="file" id="archivoCredencial" name="archivoCredencial">
-
-                <button type="submit">Actualizar datos</button>
-            </form>
-        </section>
-
-        <hr>
-
-        <!-- Visualización de credencial -->
-        <section id="credencial-pdf">
-            <h2>Credencial del alumno</h2>
-
-            <div th:if="${alumno.rutaArchivoCredencial != null and !#strings.isEmpty(alumno.rutaArchivoCredencial)}">
-                <a th:href="@{${alumno.rutaArchivoCredencial}}"
-                   target="_blank"
-                   rel="noopener noreferrer">Ver credencial</a>
+    <!-- Modal flotante de alerta -->
+    <div id="alert-modal-backdrop" class="alert-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="alert-modal-title" aria-describedby="alert-modal-message" aria-hidden="true">
+        <div class="alert-modal-card state-error" id="alert-modal-card">
+            <div class="alert-modal-top">
+                <div class="alert-modal-icon-box" id="alert-modal-icon-box">
+                    <span class="material-symbols-outlined" id="alert-modal-icon">error</span>
+                </div>
+                <button type="button" class="alert-modal-close" id="alert-modal-close" aria-label="Cerrar alerta">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
             </div>
 
-            <div th:unless="${alumno.rutaArchivoCredencial != null and !#strings.isEmpty(alumno.rutaArchivoCredencial)}">
-                <p>Todavía no tienes una credencial agregada.</p>
+            <div class="alert-modal-body">
+                <h2 id="alert-modal-title">Aviso</h2>
+                <p id="alert-modal-message"></p>
             </div>
-        </section>
 
-        <hr>
-
-        <!-- Eliminar cuenta -->
-        <section id="eliminar-cuenta">
-            <h2>Eliminar cuenta</h2>
-            <form th:action="@{/alumno/eliminar-cuenta}" method="post"
-                  onsubmit="return confirm('¿Seguro que deseas eliminar tu cuenta?');">
-                <label for="confirmar">Escribe SI para confirmar:</label>
-                <input type="text" id="confirmar" name="confirmar" required>
-                <button type="submit">Eliminar cuenta</button>
-            </form>
-        </section>
-    </main>
+            <div class="alert-modal-footer">
+                <button type="button" class="alert-modal-confirm" id="alert-modal-confirm">
+                    <span>Entendido</span>
+                    <span class="alert-modal-check-circle">
+                        <span class="material-symbols-outlined">check</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
 
     <script>
+        // Tema claro / oscuro (mismo comportamiento que las demás pantallas)
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+
+        function applyTheme(mode) {
+            const isDark = mode === 'dark';
+            document.body.classList.toggle('dark-mode', isDark);
+            themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+            localStorage.setItem('theme', mode);
+        }
+
+        applyTheme(localStorage.getItem('theme') || 'light');
+
+        themeToggle.addEventListener('click', () => {
+            applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
+        });
+
+        // Iniciales de avatar sin cambios
         document.querySelectorAll('.avatar-iniciales').forEach(el => {
             const colores = ['#f4cccc', '#d9ead3', '#cfe2f3', '#fff2cc', '#ead1dc', '#d0e0e3'];
             el.style.backgroundColor = colores[Math.floor(Math.random() * colores.length)];
@@ -118,6 +252,358 @@
             el.style.width = '90px';
             el.style.height = '90px';
         });
+
+        // ---- Modal flotante de alerta y validación sin globos nativos ----
+        const alertBackdrop = document.getElementById('alert-modal-backdrop');
+        const alertCard = document.getElementById('alert-modal-card');
+        const alertIcon = document.getElementById('alert-modal-icon');
+        const alertTitle = document.getElementById('alert-modal-title');
+        const alertMessage = document.getElementById('alert-modal-message');
+        const alertCloseBtn = document.getElementById('alert-modal-close');
+        const alertConfirmBtn = document.getElementById('alert-modal-confirm');
+
+        let lastInvalidControl = null;
+        let pendingConfirmAction = null;
+
+        const MODAL_STATES = {
+            error: {
+                icon: 'error',
+                defaultTitle: 'Revisa la información'
+            },
+            success: {
+                icon: 'check_circle',
+                defaultTitle: 'Operación completada'
+            },
+            warning: {
+                icon: 'warning',
+                defaultTitle: 'Atención requerida'
+            }
+        };
+
+        function getInputBox(control) {
+            return control ? control.closest('.input-box') : null;
+        }
+
+        function setFieldInvalid(control, isInvalid) {
+            const box = getInputBox(control);
+            if (!box) return;
+            box.classList.toggle('is-invalid', Boolean(isInvalid));
+            if (control) {
+                control.setAttribute('aria-invalid', isInvalid ? 'true' : 'false');
+            }
+        }
+
+        function clearAllInvalidFields(scope = document) {
+            scope.querySelectorAll('.input-box.is-invalid').forEach(box => {
+                box.classList.remove('is-invalid');
+                const input = box.querySelector('input, select, textarea');
+                if (input) {
+                    input.setAttribute('aria-invalid', 'false');
+                }
+            });
+        }
+
+        function openAlertModal({
+            type = 'error',
+            title = '',
+            message = '',
+            focusTarget = null,
+            onConfirm = null
+        }) {
+            const stateConfig = MODAL_STATES[type] || MODAL_STATES.error;
+
+            alertCard.classList.remove('state-error', 'state-success', 'state-warning');
+            alertCard.classList.add(`state-${type in MODAL_STATES ? type : 'error'}`);
+
+            alertIcon.textContent = stateConfig.icon;
+            alertTitle.textContent = title || stateConfig.defaultTitle;
+            alertMessage.textContent = message;
+
+            lastInvalidControl = focusTarget || null;
+            pendingConfirmAction = typeof onConfirm === 'function' ? onConfirm : null;
+
+            alertBackdrop.classList.add('is-open');
+            alertBackdrop.setAttribute('aria-hidden', 'false');
+
+            requestAnimationFrame(() => {
+                alertConfirmBtn.focus();
+            });
+        }
+
+        function closeAlertModal({ runConfirm = false } = {}) {
+            if (!alertBackdrop.classList.contains('is-open')) return;
+
+            const actionToRun = runConfirm ? pendingConfirmAction : null;
+            const controlToFocus = lastInvalidControl;
+
+            alertBackdrop.classList.remove('is-open');
+            alertBackdrop.setAttribute('aria-hidden', 'true');
+            pendingConfirmAction = null;
+            lastInvalidControl = null;
+
+            if (actionToRun) {
+                actionToRun();
+                return;
+            }
+
+            if (controlToFocus && typeof controlToFocus.focus === 'function') {
+                setTimeout(() => {
+                    controlToFocus.focus();
+                }, 40);
+            }
+        }
+
+        alertCloseBtn.addEventListener('click', () => closeAlertModal({ runConfirm: false }));
+        alertConfirmBtn.addEventListener('click', () => closeAlertModal({ runConfirm: true }));
+
+        alertBackdrop.addEventListener('click', (event) => {
+            if (event.target === alertBackdrop) {
+                closeAlertModal({ runConfirm: false });
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && alertBackdrop.classList.contains('is-open')) {
+                closeAlertModal({ runConfirm: false });
+            }
+        });
+
+        // Limpiar estado inválido al escribir o cambiar campos
+        document.querySelectorAll('.input-box input, .input-box select, .input-box textarea').forEach(control => {
+            const clearEvent = (control.type === 'file' || control.tagName === 'SELECT') ? 'change' : 'input';
+            control.addEventListener(clearEvent, () => {
+                setFieldInvalid(control, false);
+            });
+        });
+
+        // 1. Validación: Cambiar foto de perfil
+        const formFoto = document.getElementById('form-foto-perfil');
+        const fotoInput = document.getElementById('fotoAlumno');
+
+        formFoto.addEventListener('submit', (event) => {
+            clearAllInvalidFields(formFoto);
+
+            if (!fotoInput.files || fotoInput.files.length === 0) {
+                event.preventDefault();
+                setFieldInvalid(fotoInput, true);
+                openAlertModal({
+                    type: 'error',
+                    title: 'Selecciona una imagen',
+                    message: 'Debes elegir un archivo de imagen para actualizar tu foto de perfil.',
+                    focusTarget: fotoInput
+                });
+                return;
+            }
+
+            const archivo = fotoInput.files[0];
+            if (!archivo.type.startsWith('image/')) {
+                event.preventDefault();
+                setFieldInvalid(fotoInput, true);
+                openAlertModal({
+                    type: 'error',
+                    title: 'Formato no válido',
+                    message: 'Solo se admiten archivos de imagen (JPG, PNG, WEBP, etc.) para la foto de perfil.',
+                    focusTarget: fotoInput
+                });
+                return;
+            }
+
+            const maxSizeBytes = 5 * 1024 * 1024; // 5 MB
+            if (archivo.size > maxSizeBytes) {
+                event.preventDefault();
+                setFieldInvalid(fotoInput, true);
+                openAlertModal({
+                    type: 'warning',
+                    title: 'Archivo muy pesado',
+                    message: 'La foto de perfil no debe superar los 5 MB. Selecciona una imagen más ligera.',
+                    focusTarget: fotoInput
+                });
+            }
+        });
+
+        // 2. Validación: Editar datos del perfil
+        const formDatos = document.getElementById('form-datos-perfil');
+        const nombreInput = document.getElementById('nombre');
+        const apellidosInput = document.getElementById('apellidos');
+        const carreraSelect = document.getElementById('carrera');
+        const correoInput = document.getElementById('correo');
+        const telefonoInput = document.getElementById('telefono');
+        const passwordInput = document.getElementById('password');
+        const credencialInput = document.getElementById('archivoCredencial');
+
+        formDatos.addEventListener('submit', (event) => {
+            clearAllInvalidFields(formDatos);
+
+            const nombreVal = nombreInput.value.trim();
+            if (!nombreVal) {
+                event.preventDefault();
+                setFieldInvalid(nombreInput, true);
+                openAlertModal({
+                    type: 'error',
+                    title: 'Nombre requerido',
+                    message: 'Por favor ingresa tu nombre antes de guardar los cambios.',
+                    focusTarget: nombreInput
+                });
+                return;
+            }
+
+            const apellidosVal = apellidosInput.value.trim();
+            if (!apellidosVal) {
+                event.preventDefault();
+                setFieldInvalid(apellidosInput, true);
+                openAlertModal({
+                    type: 'error',
+                    title: 'Apellidos requeridos',
+                    message: 'Por favor ingresa tus apellidos para actualizar tu perfil.',
+                    focusTarget: apellidosInput
+                });
+                return;
+            }
+
+            if (!carreraSelect.value) {
+                event.preventDefault();
+                setFieldInvalid(carreraSelect, true);
+                openAlertModal({
+                    type: 'error',
+                    title: 'Carrera sin seleccionar',
+                    message: 'Selecciona tu programa académico (ISC, IA o LCD) de la lista.',
+                    focusTarget: carreraSelect
+                });
+                return;
+            }
+
+            const correoVal = correoInput.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+            if (!correoVal || !emailRegex.test(correoVal)) {
+                event.preventDefault();
+                setFieldInvalid(correoInput, true);
+                openAlertModal({
+                    type: 'error',
+                    title: 'Correo electrónico inválido',
+                    message: 'Escribe una dirección de correo electrónico válida (por ejemplo, alumno@alumno.ipn.mx).',
+                    focusTarget: correoInput
+                });
+                return;
+            }
+
+            const telefonoVal = telefonoInput.value.trim();
+            if (telefonoVal) {
+                const digitsOnly = telefonoVal.replace(/[\s()-]/g, '');
+                if (!/^\+?\d{8,15}$/.test(digitsOnly)) {
+                    event.preventDefault();
+                    setFieldInvalid(telefonoInput, true);
+                    openAlertModal({
+                        type: 'warning',
+                        title: 'Teléfono no válido',
+                        message: 'Ingresa un número telefónico válido de entre 8 y 15 dígitos o deja el campo vacío.',
+                        focusTarget: telefonoInput
+                    });
+                    return;
+                }
+            }
+
+            const passwordVal = passwordInput.value;
+            if (passwordVal && passwordVal.length < 6) {
+                event.preventDefault();
+                setFieldInvalid(passwordInput, true);
+                openAlertModal({
+                    type: 'warning',
+                    title: 'Contraseña muy corta',
+                    message: 'La nueva contraseña debe tener al menos 6 caracteres.',
+                    focusTarget: passwordInput
+                });
+                return;
+            }
+
+            if (credencialInput.files && credencialInput.files.length > 0) {
+                const credFile = credencialInput.files[0];
+                const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+                const isPdf = credFile.type === 'application/pdf' || credFile.name.toLowerCase().endsWith('.pdf');
+                const isAllowedImg = allowedTypes.includes(credFile.type);
+
+                if (!isPdf && !isAllowedImg) {
+                    event.preventDefault();
+                    setFieldInvalid(credencialInput, true);
+                    openAlertModal({
+                        type: 'error',
+                        title: 'Archivo de credencial no compatible',
+                        message: 'Sube tu credencial en formato PDF o imagen (JPG, PNG o WEBP).',
+                        focusTarget: credencialInput
+                    });
+                    return;
+                }
+
+                if (credFile.size > 10 * 1024 * 1024) {
+                    event.preventDefault();
+                    setFieldInvalid(credencialInput, true);
+                    openAlertModal({
+                        type: 'warning',
+                        title: 'Credencial demasiado pesada',
+                        message: 'El archivo de credencial no debe exceder los 10 MB.',
+                        focusTarget: credencialInput
+                    });
+                }
+            }
+        });
+
+        // 3. Validación y confirmación: Eliminar cuenta
+        const formEliminar = document.getElementById('form-eliminar-cuenta');
+        const confirmarInput = document.getElementById('confirmar');
+        let eliminarConfirmado = false;
+
+        formEliminar.addEventListener('submit', (event) => {
+            if (eliminarConfirmado) {
+                eliminarConfirmado = false;
+                return;
+            }
+
+            event.preventDefault();
+            clearAllInvalidFields(formEliminar);
+
+            const valorConfirmar = confirmarInput.value.trim().toUpperCase();
+            if (valorConfirmar !== 'SI') {
+                setFieldInvalid(confirmarInput, true);
+                openAlertModal({
+                    type: 'error',
+                    title: 'Confirmación pendiente',
+                    message: 'Escribe exactamente "SI" en el campo de confirmación para continuar con la baja de tu cuenta.',
+                    focusTarget: confirmarInput
+                });
+                return;
+            }
+
+            openAlertModal({
+                type: 'warning',
+                title: '¿Eliminar tu cuenta?',
+                message: 'Esta acción desactivará o eliminará tu acceso a SIGER ESCOM. Pulsa "Entendido" para confirmar el envío.',
+                focusTarget: confirmarInput,
+                onConfirm: () => {
+                    eliminarConfirmado = true;
+                    formEliminar.submit();
+                }
+            });
+        });
+
+        // 4. Leer alertas enviadas desde Thymeleaf (${error} / ${success}) al cargar la vista
+        const thymeleafAlertsEl = document.getElementById('thymeleaf-alerts');
+        if (thymeleafAlertsEl) {
+            const serverError = (thymeleafAlertsEl.dataset.error || '').trim();
+            const serverSuccess = (thymeleafAlertsEl.dataset.success || '').trim();
+
+            if (serverError) {
+                openAlertModal({
+                    type: 'error',
+                    title: 'No se pudo completar la acción',
+                    message: serverError
+                });
+            } else if (serverSuccess) {
+                openAlertModal({
+                    type: 'success',
+                    title: 'Cambios guardados',
+                    message: serverSuccess
+                });
+            }
+        }
     </script>
 </body>
 </html>

@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Registro de Alumnos · Reportes ESCOM</title>
+    
+    <link rel="icon" type="image/png" th:href="@{/img/logoESCOM.png}">
     <link rel="stylesheet" th:href="@{/css/alumno-registro.css}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" />
 </head>
@@ -17,7 +19,7 @@
         <nav class="floating-nav">
             <a th:href="@{/login}" class="nav-brand">
                 <span class="brand-dot"></span>
-                <span>Reportes <strong>ESCOM</strong></span>
+                <span>SIGER <strong>ESCOM</strong></span>
             </a>
 
             <div class="nav-actions">
@@ -49,14 +51,8 @@
                 <p>Crea tu cuenta institucional para reportar incidencias, votar prioridades y dar seguimiento en tiempo real.</p>
             </div>
 
-            <!-- Mensaje de Error de Thymeleaf -->
-            <div th:if="${error != null}" class="alert-error">
-                <span class="material-symbols-outlined">error</span>
-                <p th:text="${error}"></p>
-            </div>
-
             <!-- Formulario conectado al Backend -->
-            <form th:action="@{/alumno/registro}" method="post" enctype="multipart/form-data" class="register-form">
+            <form id="registro-form" th:action="@{/alumno/registro}" method="post" enctype="multipart/form-data" class="register-form" novalidate>
 
                 <!-- SECCIÓN 1: DATOS PERSONALES -->
                 <div class="form-section">
@@ -86,7 +82,7 @@
                             <label for="boleta">Boleta</label>
                             <div class="input-box">
                                 <span class="material-symbols-outlined">pin</span>
-                                <input type="text" id="boleta" name="boleta" placeholder="Ej. 2023630145" required>
+                                <input type="text" id="boleta" name="boleta" placeholder="Ej. 2023630145" maxlength="10" required>
                             </div>
                         </div>
 
@@ -205,7 +201,35 @@
         </div>
     </main>
 
-    <script>
+    <!-- MODAL FLOTANTE DE ALERTA -->
+    <div id="alert-modal" class="alert-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="alert-modal-title" aria-describedby="alert-modal-message">
+        <div id="alert-modal-card" class="alert-modal-card is-error">
+            <div class="alert-modal-top">
+                <div id="alert-modal-icon-box" class="alert-modal-icon">
+                    <span id="alert-modal-icon" class="material-symbols-outlined">error</span>
+                </div>
+                <button type="button" id="alert-modal-close" class="alert-modal-close" aria-label="Cerrar alerta">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="alert-modal-body">
+                <h2 id="alert-modal-title">Revisa tus datos</h2>
+                <p id="alert-modal-message">Hay información pendiente por corregir en el formulario.</p>
+            </div>
+
+            <div class="alert-modal-footer">
+                <button type="button" id="alert-modal-confirm" class="btn-alert-confirm">
+                    <span>Entendido</span>
+                    <span class="confirm-check">
+                        <span class="material-symbols-outlined">check</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
         // 1. MODO CLARO / OSCURO SINCRONIZADO
         const themeToggle = document.getElementById('theme-toggle');
         const themeIcon = document.getElementById('theme-icon');
@@ -234,7 +258,86 @@
             eyeIcon.textContent = hidden ? 'visibility_off' : 'visibility';
         });
 
-        // 3. INTERACTIVIDAD DEL CAMPO DE CREDENCIAL (DRAG & DROP + VISTA DE NOMBRE)
+        // 3. MODAL FLOTANTE DE ALERTA (ERROR / SUCCESS / WARNING)
+        const alertBackdrop = document.getElementById('alert-modal');
+        const alertCard = document.getElementById('alert-modal-card');
+        const alertIcon = document.getElementById('alert-modal-icon');
+        const alertTitle = document.getElementById('alert-modal-title');
+        const alertMessage = document.getElementById('alert-modal-message');
+        const alertCloseBtn = document.getElementById('alert-modal-close');
+        const alertConfirmBtn = document.getElementById('alert-modal-confirm');
+
+        let fieldToFocusOnClose = null;
+        let previousFocusElement = null;
+
+        const MODAL_VARIANTS = {
+            error: {
+                cardClass: 'is-error',
+                icon: 'error',
+                defaultTitle: 'Error en el registro'
+            },
+            success: {
+                cardClass: 'is-success',
+                icon: 'check_circle',
+                defaultTitle: 'Registro completado'
+            },
+            warning: {
+                cardClass: 'is-warning',
+                icon: 'warning',
+                defaultTitle: 'Atención requerida'
+            }
+        };
+
+        function openAlertModal({ variant = 'error', title, message, focusTarget = null }) {
+            const cfg = MODAL_VARIANTS[variant] || MODAL_VARIANTS.error;
+            previousFocusElement = document.activeElement;
+            fieldToFocusOnClose = focusTarget;
+
+            alertCard.classList.remove('is-error', 'is-success', 'is-warning');
+            alertCard.classList.add(cfg.cardClass);
+            alertIcon.textContent = cfg.icon;
+            alertTitle.textContent = title || cfg.defaultTitle;
+            alertMessage.textContent = message;
+
+            alertBackdrop.classList.add('is-open');
+            setTimeout(() => alertConfirmBtn.focus(), 60);
+        }
+
+        function closeAlertModal() {
+            if (!alertBackdrop.classList.contains('is-open')) return;
+            alertBackdrop.classList.remove('is-open');
+
+            const target = fieldToFocusOnClose;
+            const fallback = previousFocusElement;
+            fieldToFocusOnClose = null;
+            previousFocusElement = null;
+
+            if (target && typeof target.focus === 'function') {
+                setTimeout(() => {
+                    target.focus({ preventScroll: false });
+                }, 120);
+            } else if (fallback && typeof fallback.focus === 'function') {
+                setTimeout(() => fallback.focus(), 120);
+            }
+        }
+
+        alertCloseBtn.addEventListener('click', closeAlertModal);
+        alertConfirmBtn.addEventListener('click', closeAlertModal);
+
+        alertBackdrop.addEventListener('click', (e) => {
+            if (e.target === alertBackdrop) {
+                closeAlertModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && alertBackdrop.classList.contains('is-open')) {
+                e.preventDefault();
+                closeAlertModal();
+            }
+        });
+
+        // 4. INTERACTIVIDAD DEL CAMPO DE CREDENCIAL (DRAG & DROP + VALIDACIÓN DE ARCHIVO)
         const fileInput = document.getElementById('archivoCredencial');
         const dropzone = document.getElementById('dropzone');
         const fileTitle = document.getElementById('file-title');
@@ -242,8 +345,44 @@
         const fileBadge = document.getElementById('file-badge');
         const fileIcon = document.getElementById('file-icon');
 
+        const MAX_FILE_BYTES = 5 * 1024 * 1024;
+        const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
+
+        function resetFileUI() {
+            fileInput.value = '';
+            dropzone.classList.remove('has-file');
+            fileTitle.textContent = 'Adjuntar credencial escolar';
+            fileSubtitle.textContent = 'Haz clic para seleccionar o arrastra tu archivo aquí (Imagen o PDF)';
+            fileBadge.textContent = 'Opcional / Archivo';
+            fileIcon.textContent = 'upload_file';
+        }
+
+        function validateCredencialFile(file) {
+            if (!file) return { valid: true };
+            const isAllowedMime = ALLOWED_MIME_TYPES.includes(file.type);
+            const isAllowedExt = /\.(jpe?g|png|webp|gif|pdf)$/i.test(file.name);
+
+            if (!isAllowedMime && !isAllowedExt) {
+                return {
+                    valid: false,
+                    message: 'La credencial escolar debe ser una imagen (JPG, PNG, WEBP) o un archivo PDF.'
+                };
+            }
+            if (file.size > MAX_FILE_BYTES) {
+                return {
+                    valid: false,
+                    message: 'El archivo de la credencial supera el límite máximo permitido de 5 MB.'
+                };
+            }
+            return { valid: true };
+        }
+
         function updateFileUI(file) {
-            if (!file) return;
+            if (!file) {
+                resetFileUI();
+                return;
+            }
+            dropzone.classList.remove('is-invalid');
             dropzone.classList.add('has-file');
             fileTitle.textContent = file.name;
             const sizeKB = (file.size / 1024).toFixed(1);
@@ -253,7 +392,21 @@
         }
 
         fileInput.addEventListener('change', (e) => {
-            if (e.target.files.length > 0) updateFileUI(e.target.files[0]);
+            const file = e.target.files[0];
+            if (!file) return;
+            const check = validateCredencialFile(file);
+            if (!check.valid) {
+                resetFileUI();
+                dropzone.classList.add('is-invalid');
+                openAlertModal({
+                    variant: 'warning',
+                    title: 'Archivo no válido',
+                    message: check.message,
+                    focusTarget: dropzone
+                });
+                return;
+            }
+            updateFileUI(file);
         });
 
         ['dragover', 'dragenter'].forEach(evt => {
@@ -272,12 +425,186 @@
 
         dropzone.addEventListener('drop', (e) => {
             if (e.dataTransfer.files.length > 0) {
+                const droppedFile = e.dataTransfer.files[0];
+                const check = validateCredencialFile(droppedFile);
+                if (!check.valid) {
+                    resetFileUI();
+                    dropzone.classList.add('is-invalid');
+                    openAlertModal({
+                        variant: 'warning',
+                        title: 'Archivo no válido',
+                        message: check.message,
+                        focusTarget: dropzone
+                    });
+                    return;
+                }
                 fileInput.files = e.dataTransfer.files;
-                updateFileUI(e.dataTransfer.files[0]);
+                updateFileUI(droppedFile);
             }
         });
 
-        // 4. ESFERA EN ESQUINA IZQUIERDA + PORCIÓN DE ESFERA ASOMÁNDOSE A LA DERECHA
+        // 5. VALIDACIÓN PERSONALIZADA DEL FORMULARIO (SIN GLOBOS NATIVOS)
+        const registroForm = document.getElementById('registro-form');
+        const fieldConfigs = [
+            {
+                id: 'nombre',
+                validate(val) {
+                    const clean = val.trim();
+                    if (!clean) return 'Ingresa tu nombre para continuar con el registro.';
+                    if (clean.length < 2) return 'El nombre debe tener al menos 2 caracteres.';
+                    return null;
+                }
+            },
+            {
+                id: 'apellidos',
+                validate(val) {
+                    const clean = val.trim();
+                    if (!clean) return 'Ingresa tus apellidos completos.';
+                    if (clean.length < 2) return 'Los apellidos deben tener al menos 2 caracteres.';
+                    return null;
+                }
+            },
+            {
+                id: 'boleta',
+                validate(val) {
+                    const clean = val.trim();
+                    if (!clean) return 'Ingresa tu número de boleta del IPN.';
+                    if (!/^\d{10}$/.test(clean)) {
+                        return 'La boleta debe contener exactamente 10 dígitos numéricos (ej. 2023630145).';
+                    }
+                    return null;
+                }
+            },
+            {
+                id: 'carrera',
+                validate(val) {
+                    if (!val) return 'Selecciona tu programa académico en ESCOM.';
+                    return null;
+                }
+            },
+            {
+                id: 'username',
+                validate(val) {
+                    const clean = val.trim();
+                    if (!clean) return 'Elige un nombre de usuario para tu cuenta.';
+                    if (!/^[a-zA-Z0-9._-]{4,24}$/.test(clean)) {
+                        return 'El usuario debe tener entre 4 y 24 caracteres (letras, números, punto, guion o guion bajo).';
+                    }
+                    return null;
+                }
+            },
+            {
+                id: 'password',
+                validate(val) {
+                    if (!val) return 'Define una contraseña para proteger tu acceso.';
+                    if (val.length < 8) return 'La contraseña debe tener al menos 8 caracteres.';
+                    return null;
+                }
+            },
+            {
+                id: 'correo',
+                validate(val) {
+                    const clean = val.trim();
+                    if (!clean) return 'Ingresa tu correo electrónico de contacto.';
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(clean)) {
+                        return 'Ingresa un correo electrónico con formato válido (ej. alumno@alumno.ipn.mx).';
+                    }
+                    return null;
+                }
+            },
+            {
+                id: 'telefono',
+                validate(val) {
+                    const digits = val.replace(/\D/g, '');
+                    if (!digits) return 'Ingresa un número telefónico de contacto.';
+                    if (digits.length < 10) {
+                        return 'El teléfono debe incluir al menos 10 dígitos (ej. 55 1234 5678).';
+                    }
+                    return null;
+                }
+            }
+        ];
+
+        function getInputBox(el) {
+            return el ? el.closest('.input-box') : null;
+        }
+
+        function clearInvalidState(el) {
+            const box = getInputBox(el);
+            if (box) box.classList.remove('is-invalid');
+        }
+
+        function setInvalidState(el) {
+            const box = getInputBox(el);
+            if (box) box.classList.add('is-invalid');
+        }
+
+        fieldConfigs.forEach(({ id }) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
+            el.addEventListener(eventName, () => clearInvalidState(el));
+        });
+
+        registroForm.addEventListener('submit', (e) => {
+            for (const cfg of fieldConfigs) {
+                const el = document.getElementById(cfg.id);
+                if (!el) continue;
+                const errorMsg = cfg.validate(el.value);
+                if (errorMsg) {
+                    e.preventDefault();
+                    setInvalidState(el);
+                    openAlertModal({
+                        variant: 'error',
+                        title: 'Revisa el formulario',
+                        message: errorMsg,
+                        focusTarget: el
+                    });
+                    return;
+                }
+            }
+
+            if (fileInput.files && fileInput.files.length > 0) {
+                const fileCheck = validateCredencialFile(fileInput.files[0]);
+                if (!fileCheck.valid) {
+                    e.preventDefault();
+                    dropzone.classList.add('is-invalid');
+                    openAlertModal({
+                        variant: 'warning',
+                        title: 'Credencial no válida',
+                        message: fileCheck.message,
+                        focusTarget: dropzone
+                    });
+                }
+            }
+        });
+
+        // 6. ALERTAS ENVIADAS DESDE THYMELEAF (${error}, ${success}, ${warning})
+        const thymeleafError = /*[[${error}]]*/ null;
+        const thymeleafSuccess = /*[[${success}]]*/ null;
+        const thymeleafWarning = /*[[${warning}]]*/ null;
+
+        if (thymeleafError) {
+            openAlertModal({
+                variant: 'error',
+                title: 'No se pudo completar el registro',
+                message: String(thymeleafError)
+            });
+        } else if (thymeleafWarning) {
+            openAlertModal({
+                variant: 'warning',
+                title: 'Aviso del sistema',
+                message: String(thymeleafWarning)
+            });
+        } else if (thymeleafSuccess) {
+            openAlertModal({
+                variant: 'success',
+                title: '¡Registro exitoso!',
+                message: String(thymeleafSuccess)
+            });
+        }
+
+        // 7. ESFERA EN ESQUINA IZQUIERDA + PORCIÓN DE ESFERA ASOMÁNDOSE A LA DERECHA
         const canvas = document.getElementById('network-sphere');
         const ctx = canvas.getContext('2d');
         let width, height, leftSphere = [], rightPeekSphere = [];
@@ -302,7 +629,6 @@
                 });
             }
 
-            // Nodos concentrados en el cuadrante izquierdo de la esfera derecha para que asome un cuarto desde el borde derecho
             const peekCount = window.innerWidth < 600 ? 35 : 70;
             for (let i = 0; i < peekCount; i++) {
                 const theta = (Math.PI * 0.55) + Math.random() * (Math.PI * 0.9);
@@ -361,13 +687,11 @@
 
             angleY += 0.0022;
 
-            // Esfera desplazada hacia la esquina superior/media izquierda
             const leftRadius = Math.min(width, height) * 0.27;
             const leftX = width * 0.12;
             const leftY = height * 0.30;
             drawCluster(leftSphere, leftX, leftY, leftRadius, 64, isDark, nodeColor);
 
-            // Cuarto de esfera asomándose desde el borde derecho
             const peekRadius = Math.min(width, height) * 0.36;
             const peekX = width * 0.98;
             const peekY = height * 0.64;

@@ -4,48 +4,422 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Crear Reporte - Alumno</title>
+    <link rel="icon" type="image/png" th:href="@{/img/logoESCOM.png}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" th:href="@{/css/alumno-inicio.css}">
+    <link rel="stylesheet" th:href="@{/css/alumno-crearReporte.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0" />
 </head>
-<body>
-    <header>
-        <a th:href="@{/alumno/inicio}">Regresar a inicio</a>
-        <h1>Crear reporte</h1>
-    </header>
-
-    <main>
-        <div th:if="${error != null}">
-            <p th:text="${error}"></p>
-        </div>
-        <div th:if="${success != null}">
-            <p th:text="${success}"></p>
+<body class="crear">
+    <nav class="sidebar" aria-label="Navegación del alumno">
+        <div class="side-brand">
+            <span class="brand-dot"></span>
+            <span class="side-label">SIGER <strong>ESCOM</strong></span>
         </div>
 
-        <form th:action="@{/alumno/crear-reporte}" method="post" enctype="multipart/form-data">
-            <label for="titulo">Título:</label>
-            <input type="text" id="titulo" name="titulo" required>
+        <a th:href="@{/alumno/inicio}" class="side-link">
+            <span class="material-symbols-outlined">home</span>
+            <span class="side-label">Inicio</span>
+        </a>
+        <a th:href="@{/alumno/editar-perfil}" class="side-link">
+            <span class="material-symbols-outlined">manage_accounts</span>
+            <span class="side-label">Editar perfil</span>
+        </a>
+        <a th:href="@{/alumno/verReportes}" class="side-link">
+            <span class="material-symbols-outlined">assignment</span>
+            <span class="side-label">Mis reportes</span>
+        </a>
+        <a th:href="@{/alumno/crear-reporte}" class="side-link active">
+            <span class="material-symbols-outlined">add_circle</span>
+            <span class="side-label">Nuevo reporte</span>
+        </a>
 
-            <label for="descripcion">Descripción:</label>
-            <textarea id="descripcion" name="descripcion" rows="4" required></textarea>
+        <div class="side-spacer"></div>
 
-            <label for="categoria">Categoría:</label>
-            <select id="categoria" name="categoria" required>
-                <option value="" disabled selected>Seleccionar categoría</option>
-                <option th:each="cat : ${categorias}" th:value="${cat}" th:text="${cat.etiqueta}"></option>
-            </select>
-
-            <label for="ubicacion">Ubicación:</label>
-            <input type="text" id="ubicacion" name="ubicacion" required>
-
-            <label for="visibilidad">Visibilidad:</label>
-            <select id="visibilidad" name="visibilidad" required>
-                <option value="" disabled selected>Seleccionar visibilidad</option>
-                <option th:each="vis : ${visibilidades}" th:value="${vis}" th:text="${vis}"></option>
-            </select>
-
-            <label for="foto">Fotografía (opcional):</label>
-            <input type="file" id="foto" name="foto" accept="image/*">
-
-            <button type="submit">Crear reporte</button>
+        <button type="button" id="theme-toggle" class="side-link" aria-label="Cambiar modo de color">
+            <span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
+            <span class="side-label">Cambiar tema</span>
+        </button>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="side-link">
+                <span class="material-symbols-outlined">logout</span>
+                <span class="side-label">Cerrar sesión</span>
+            </button>
         </form>
-    </main>
+    </nav>
+
+    <div class="shell">
+        <header class="topbar">
+            <a th:href="@{/alumno/inicio}" class="back-link">
+                <span class="material-symbols-outlined">arrow_back</span>
+                <span>Regresar a inicio</span>
+            </a>
+            <h1>Crear reporte</h1>
+        </header>
+
+        <main>
+            <!-- Flash messages ocultos/respaldo para lectura desde Thymeleaf hacia el modal -->
+            <div th:if="${error != null}" class="flash flash-error" data-thymeleaf-alert="error" hidden>
+                <span class="material-symbols-outlined">error</span>
+                <p th:text="${error}"></p>
+            </div>
+            <div th:if="${success != null}" class="flash flash-ok" data-thymeleaf-alert="success" hidden>
+                <span class="material-symbols-outlined">check_circle</span>
+                <p th:text="${success}"></p>
+            </div>
+
+            <form id="form-crear-reporte"
+                  th:action="@{/alumno/crear-reporte}"
+                  method="post"
+                  enctype="multipart/form-data"
+                  class="form-card"
+                  novalidate>
+                <div class="form-grid">
+                    <div class="field field-wide">
+                        <label for="titulo">Título:</label>
+                        <div class="input-box">
+                            <input type="text" id="titulo" name="titulo" maxlength="160" placeholder="Ej. Proyector sin señal en salón 2104">
+                        </div>
+                    </div>
+
+                    <div class="field field-wide">
+                        <label for="descripcion">Descripción:</label>
+                        <div class="input-box">
+                            <textarea id="descripcion" name="descripcion" rows="4" maxlength="2000" placeholder="Describe qué ocurre y desde cuándo lo notaste..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="categoria">Categoría:</label>
+                        <div class="input-box">
+                            <select id="categoria" name="categoria">
+                                <option value="" disabled selected>Seleccionar categoría</option>
+                                <option th:each="cat : ${categorias}" th:value="${cat}" th:text="${cat.etiqueta}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="ubicacion">Ubicación:</label>
+                        <div class="input-box">
+                            <input type="text" id="ubicacion" name="ubicacion" maxlength="200" placeholder="Ej. Edificio 2, Salón 2104">
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="visibilidad">Visibilidad:</label>
+                        <div class="input-box">
+                            <select id="visibilidad" name="visibilidad">
+                                <option value="" disabled selected>Seleccionar visibilidad</option>
+                                <option th:each="vis : ${visibilidades}" th:value="${vis}" th:text="${vis}"></option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="foto">Fotografía (opcional):</label>
+                        <div class="input-box">
+                            <input type="file" id="foto" name="foto" accept="image/*">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <a th:href="@{/alumno/inicio}" class="btn-cancel">Cancelar</a>
+                        <button type="submit" class="btn-cta">
+                            <span>Crear reporte</span>
+                            <span class="cta-circle"><span class="material-symbols-outlined">add</span></span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <!-- Modal flotante de alerta SIGER ESCOM -->
+    <div id="siger-alert-backdrop"
+         class="siger-alert-backdrop"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="siger-alert-title"
+         aria-describedby="siger-alert-message"
+         aria-hidden="true">
+        <div id="siger-alert-modal" class="siger-alert-modal" data-variant="warning">
+            <div class="alert-modal-top">
+                <div class="siger-alert-icon-box" aria-hidden="true">
+                    <span id="siger-alert-icon" class="material-symbols-outlined">warning</span>
+                </div>
+                <button type="button"
+                        id="siger-alert-close"
+                        class="siger-alert-close"
+                        aria-label="Cerrar alerta">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div class="siger-alert-body">
+                <h2 id="siger-alert-title" class="siger-alert-title">Aviso</h2>
+                <p id="siger-alert-message" class="siger-alert-message"></p>
+            </div>
+
+            <div class="siger-alert-footer">
+                <button type="button" id="siger-alert-confirm" class="siger-alert-btn">
+                    <span>Entendido</span>
+                    <span class="siger-alert-btn-circle" aria-hidden="true">
+                        <span class="material-symbols-outlined">check</span>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ---------------- Tema claro / oscuro ---------------- */
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+
+        function applyTheme(mode) {
+            const isDark = mode === 'dark';
+            document.body.classList.toggle('dark-mode', isDark);
+            themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+            localStorage.setItem('theme', mode);
+        }
+
+        applyTheme(localStorage.getItem('theme') || 'light');
+
+        themeToggle.addEventListener('click', () => {
+            applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
+        });
+
+        /* ---------------- Modal flotante de alerta ---------------- */
+        const alertBackdrop = document.getElementById('siger-alert-backdrop');
+        const alertModal = document.getElementById('siger-alert-modal');
+        const alertIcon = document.getElementById('siger-alert-icon');
+        const alertTitle = document.getElementById('siger-alert-title');
+        const alertMessage = document.getElementById('siger-alert-message');
+        const alertCloseBtn = document.getElementById('siger-alert-close');
+        const alertConfirmBtn = document.getElementById('siger-alert-confirm');
+
+        const VARIANT_CONFIG = {
+            error: {
+                icon: 'error',
+                defaultTitle: 'Error'
+            },
+            success: {
+                icon: 'check_circle',
+                defaultTitle: 'Listo'
+            },
+            warning: {
+                icon: 'warning',
+                defaultTitle: 'Atención'
+            }
+        };
+
+        let pendingFocusTarget = null;
+
+        function openAlertModal({ variant = 'warning', title, message, focusTarget = null }) {
+            const cfg = VARIANT_CONFIG[variant] || VARIANT_CONFIG.warning;
+            pendingFocusTarget = focusTarget || null;
+
+            alertModal.dataset.variant = variant;
+            alertIcon.textContent = cfg.icon;
+            alertTitle.textContent = title || cfg.defaultTitle;
+            alertMessage.textContent = message || '';
+
+            alertBackdrop.classList.add('is-open');
+            alertBackdrop.setAttribute('aria-hidden', 'false');
+
+            requestAnimationFrame(() => {
+                alertConfirmBtn.focus();
+            });
+        }
+
+        function closeAlertModal() {
+            if (!alertBackdrop.classList.contains('is-open')) return;
+
+            alertBackdrop.classList.remove('is-open');
+            alertBackdrop.setAttribute('aria-hidden', 'true');
+
+            const targetToFocus = pendingFocusTarget;
+            pendingFocusTarget = null;
+
+            if (targetToFocus && typeof targetToFocus.focus === 'function') {
+                requestAnimationFrame(() => {
+                    targetToFocus.focus();
+                });
+            }
+        }
+
+        alertCloseBtn.addEventListener('click', closeAlertModal);
+        alertConfirmBtn.addEventListener('click', closeAlertModal);
+
+        alertBackdrop.addEventListener('click', (e) => {
+            if (e.target === alertBackdrop) {
+                closeAlertModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && alertBackdrop.classList.contains('is-open')) {
+                e.preventDefault();
+                closeAlertModal();
+            }
+        });
+
+        /* ---------------- Helpers de validación de campos ---------------- */
+        function markFieldInvalid(control) {
+            if (!control) return;
+            control.classList.add('is-invalid');
+            const box = control.closest('.input-box');
+            if (box) {
+                box.classList.add('is-invalid');
+            }
+        }
+
+        function clearFieldInvalid(control) {
+            if (!control) return;
+            control.classList.remove('is-invalid');
+            const box = control.closest('.input-box');
+            if (box) {
+                box.classList.remove('is-invalid');
+            }
+        }
+
+        function bindClearInvalidListeners(root = document) {
+            root.querySelectorAll('input, textarea, select').forEach((el) => {
+                const handler = () => clearFieldInvalid(el);
+                el.addEventListener('input', handler);
+                el.addEventListener('change', handler);
+            });
+        }
+
+        bindClearInvalidListeners(document);
+
+        /* ---------------- Alertas enviadas desde Thymeleaf ---------------- */
+        (function showThymeleafAlerts() {
+            const errorFlash = document.querySelector('[data-thymeleaf-alert="error"] p');
+            const successFlash = document.querySelector('[data-thymeleaf-alert="success"] p');
+
+            if (errorFlash && errorFlash.textContent.trim()) {
+                openAlertModal({
+                    variant: 'error',
+                    title: 'No se pudo crear el reporte',
+                    message: errorFlash.textContent.trim()
+                });
+                return;
+            }
+
+            if (successFlash && successFlash.textContent.trim()) {
+                openAlertModal({
+                    variant: 'success',
+                    title: 'Reporte creado',
+                    message: successFlash.textContent.trim()
+                });
+            }
+        })();
+
+        /* ---------------- Validación de formulario: Crear reporte ---------------- */
+        const formCrearReporte = document.getElementById('form-crear-reporte');
+        if (formCrearReporte) {
+            formCrearReporte.addEventListener('submit', (e) => {
+                const tituloInput = document.getElementById('titulo');
+                const descripcionInput = document.getElementById('descripcion');
+                const categoriaInput = document.getElementById('categoria');
+                const ubicacionInput = document.getElementById('ubicacion');
+                const visibilidadInput = document.getElementById('visibilidad');
+                const fotoInput = document.getElementById('foto');
+
+                [tituloInput, descripcionInput, categoriaInput, ubicacionInput, visibilidadInput, fotoInput]
+                    .forEach(clearFieldInvalid);
+
+                if (!tituloInput || !tituloInput.value.trim()) {
+                    e.preventDefault();
+                    markFieldInvalid(tituloInput);
+                    openAlertModal({
+                        variant: 'warning',
+                        title: 'Título faltante',
+                        message: 'Escribe un título claro para identificar tu reporte en SIGER ESCOM.',
+                        focusTarget: tituloInput
+                    });
+                    return;
+                }
+
+                if (!descripcionInput || !descripcionInput.value.trim()) {
+                    e.preventDefault();
+                    markFieldInvalid(descripcionInput);
+                    openAlertModal({
+                        variant: 'warning',
+                        title: 'Descripción faltante',
+                        message: 'Añade los detalles del problema para que el área correspondiente pueda atenderlo.',
+                        focusTarget: descripcionInput
+                    });
+                    return;
+                }
+
+                if (!categoriaInput || !categoriaInput.value.trim()) {
+                    e.preventDefault();
+                    markFieldInvalid(categoriaInput);
+                    openAlertModal({
+                        variant: 'warning',
+                        title: 'Categoría sin seleccionar',
+                        message: 'Selecciona una categoría antes de enviar el reporte.',
+                        focusTarget: categoriaInput
+                    });
+                    return;
+                }
+
+                if (!ubicacionInput || !ubicacionInput.value.trim()) {
+                    e.preventDefault();
+                    markFieldInvalid(ubicacionInput);
+                    openAlertModal({
+                        variant: 'warning',
+                        title: 'Ubicación faltante',
+                        message: 'Indica el edificio, laboratorio o espacio donde se presenta el reporte.',
+                        focusTarget: ubicacionInput
+                    });
+                    return;
+                }
+
+                if (!visibilidadInput || !visibilidadInput.value.trim()) {
+                    e.preventDefault();
+                    markFieldInvalid(visibilidadInput);
+                    openAlertModal({
+                        variant: 'warning',
+                        title: 'Visibilidad sin seleccionar',
+                        message: 'Elige si el reporte será visible de forma pública o privada.',
+                        focusTarget: visibilidadInput
+                    });
+                    return;
+                }
+
+                if (fotoInput && fotoInput.files && fotoInput.files.length > 0) {
+                    const archivo = fotoInput.files[0];
+                    const maxBytes = 5 * 1024 * 1024; // 5 MB
+                    if (!archivo.type.startsWith('image/')) {
+                        e.preventDefault();
+                        markFieldInvalid(fotoInput);
+                        openAlertModal({
+                            variant: 'error',
+                            title: 'Formato no compatible',
+                            message: 'La fotografía adjunta debe ser un archivo de imagen válido (JPG, PNG, WEBP, etc.).',
+                            focusTarget: fotoInput
+                        });
+                        return;
+                    }
+                    if (archivo.size > maxBytes) {
+                        e.preventDefault();
+                        markFieldInvalid(fotoInput);
+                        openAlertModal({
+                            variant: 'warning',
+                            title: 'Archivo demasiado grande',
+                            message: 'La fotografía supera el límite de 5 MB. Selecciona una imagen más ligera.',
+                            focusTarget: fotoInput
+                        });
+                    }
+                }
+            });
+        }
+    </script>
 </body>
 </html>
