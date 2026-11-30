@@ -3,68 +3,117 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel del Administrador</title>
+    <meta name="theme-color" content="#D2DEE3">
+    <title>Panel de administración · Reportes ESCOM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <script>
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' };</script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" th:href="@{/css/administrador-inicio.css}">
+    <link rel="stylesheet" th:href="@{/css/panel-sidebar.css}">
 </head>
-<body>
-    <header>
-        <h1>Panel de Administración</h1>
-        <p>Sesión activa: <strong th:text="${administrador.username}">admin</strong></p>
-        <form th:action="@{/logout}" method="post">
-            <button type="submit">Cerrar sesión</button>
-        </form>
-    </header>
+<body class="min-h-screen bg-[var(--bg-primary)] text-[var(--text-main)] antialiased">
+    <div class="app-shell">
+        <aside class="app-sidebar">
+            <div class="sidebar-identity">
+                <a class="sidebar-home" th:href="@{/administrador/inicio#dashboard}" aria-label="Regresar al inicio" title="Regresar al inicio">
+                    <span class="material-symbols-outlined">home</span><span>Inicio</span>
+                </a>
+            </div>
+            <nav aria-label="Navegación del administrador" class="sidebar-navigation">
+                <ul class="sidebar-nav-list">
+                    <li><button type="button" class="admin-nav-button" aria-current="page" onclick="switchView('dashboard')"><span class="material-symbols-outlined">space_dashboard</span>Dashboard</button></li>
+                    <li><button type="button" class="admin-nav-button" onclick="switchView('reportes')"><span class="material-symbols-outlined">assignment</span>Reportes</button></li>
+                    <li><button type="button" class="admin-nav-button" onclick="switchView('departamentos')"><span class="material-symbols-outlined">apartment</span>Departamentos</button></li>
+                    <li><button type="button" class="admin-nav-button" onclick="switchView('alumnos')"><span class="material-symbols-outlined">school</span>Alumnos</button></li>
+                </ul>
+            </nav>
+            <div class="sidebar-actions">
+                <button type="button" id="theme-toggle" class="theme-btn sidebar-theme-button" aria-label="Cambiar modo de color" title="Cambiar tema">
+                    <span class="material-symbols-outlined" id="theme-icon">dark_mode</span>
+                    <span class="sidebar-theme-label" id="theme-label">Modo oscuro</span>
+                </button>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="sidebar-logout-button" aria-label="Cerrar sesión" title="Cerrar sesión">
+                        <span class="material-symbols-outlined text-lg">logout</span>
+                        <span>Cerrar sesión</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
 
-    <nav aria-label="Navegación del administrador">
-        <ul>
-            <li><button type="button" onclick="switchView('dashboard')">Dashboard</button></li>
-            <li><button type="button" onclick="switchView('reportes')">Reportes</button></li>
-            <li><button type="button" onclick="switchView('departamentos')">Departamentos</button></li>
-            <li><button type="button" onclick="switchView('alumnos')">Alumnos</button></li>
-        </ul>
-    </nav>
-
-    <main>
-        <div th:if="${success != null}">
+        <div class="app-content">
+        <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div th:if="${success != null}" class="mb-5 flex items-center gap-3 rounded-2xl border border-[#59B9C6]/40 bg-[#59B9C6]/15 px-5 py-4 text-sm font-semibold">
+            <span class="material-symbols-outlined text-[#3B9BA8] dark:text-[#73CEDB]">check_circle</span>
             <p th:text="${success}"></p>
         </div>
-        <div th:if="${error != null}">
+        <div th:if="${error != null}" class="mb-5 flex items-center gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm font-semibold text-red-700 dark:text-red-300">
+            <span class="material-symbols-outlined">error</span>
             <p th:text="${error}"></p>
         </div>
-        <div id="mensaje-ajax"></div>
+        <div id="mensaje-ajax" role="status" class="ajax-message mb-5 rounded-2xl border border-[#59B9C6]/40 bg-[#59B9C6]/15 px-5 py-4 text-sm font-semibold"></div>
 
         <!-- Sección 1: Dashboard -->
-        <section id="view-dashboard" class="vista-seccion">
-            <h2>Dashboard</h2>
-
-            <div>
-                <p><strong>Total de reportes registrados:</strong> <span id="kpi-total-reportes" th:text="${totalReportes}">0</span></p>
-                <p><strong>Total Reportes Pendientes:</strong> <span id="kpi-total-pendientes" th:text="${totalPendientes}">0</span></p>
-                <p><strong>Total Reportes Asignados:</strong> <span id="kpi-total-asignados" th:text="${totalAsignados}">0</span></p>
-                <p><strong>Total Reportes Solucionados:</strong> <span id="kpi-total-solucionados" th:text="${totalSolucionados}">0</span></p>
-                <p><strong>Total Reportes Rechazados:</strong> <span id="kpi-total-rechazados" th:text="${totalRechazados}">0</span></p>
-                <p><strong>Total Departamentos registrados:</strong> <span id="kpi-total-departamentos" th:text="${totalDepartamentos}">0</span></p>
-                <p><strong>Total Alumnos registrados:</strong> <span id="kpi-total-alumnos" th:text="${totalAlumnos}">0</span></p>
+        <section id="view-dashboard" class="vista-seccion space-y-7">
+            <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                <div>
+                    <p class="mb-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#3B9BA8] dark:text-[#73CEDB]">Resumen general</p>
+                    <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Dashboard</h1>
+                    <p class="mt-2 text-sm text-[var(--text-muted)]">Indicadores de reportes y actividad de la comunidad.</p>
+                </div>
+                <span class="inline-flex w-fit items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2 text-sm font-semibold text-[var(--text-muted)]">
+                    <span class="h-2 w-2 rounded-full bg-[#59B9C6]"></span>Datos actualizados
+                </span>
             </div>
 
-            <div style="display: flex; gap: 24px; flex-wrap: wrap;">
-                <div style="position: relative; width: 100%; max-width: 420px; height: 240px;">
-                    <h3>Gráfica Reportes por categoría</h3>
+            <div class="grid gap-5 lg:grid-cols-5">
+                <article class="surface-card lg:col-span-3">
+                    <div class="mb-5">
+                        <h2 class="text-lg font-extrabold">Reportes por categoría</h2>
+                        <p class="mt-1 text-sm text-[var(--text-muted)]">Distribución de incidencias registradas</p>
+                    </div>
+                    <div class="chart-container">
                     <canvas id="grafica-categoria"></canvas>
-                </div>
-
-                <div style="position: relative; width: 100%; max-width: 320px; height: 240px;">
-                    <h3>Gráfica Reportes por estado</h3>
+                    </div>
+                </article>
+                <article class="surface-card lg:col-span-2">
+                    <div class="mb-5">
+                        <h2 class="text-lg font-extrabold">Reportes por estado</h2>
+                        <p class="mt-1 text-sm text-[var(--text-muted)]">Avance de las solicitudes</p>
+                    </div>
+                    <div class="chart-container">
                     <canvas id="grafica-estado"></canvas>
-                </div>
-            </div>            
+                    </div>
+                </article>
+            </div>
+
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <article class="kpi-card"><div class="kpi-icon"><span class="material-symbols-outlined">bar_chart</span></div><p>Total de reportes</p><strong id="kpi-total-reportes" th:text="${totalReportes}">0</strong><span>Reportes registrados</span></article>
+                <article class="kpi-card"><div class="kpi-icon"><span class="material-symbols-outlined">hourglass_top</span></div><p>Pendientes</p><strong id="kpi-total-pendientes" th:text="${totalPendientes}">0</strong><span>En espera de atención</span></article>
+                <article class="kpi-card"><div class="kpi-icon"><span class="material-symbols-outlined">engineering</span></div><p>Asignados</p><strong id="kpi-total-asignados" th:text="${totalAsignados}">0</strong><span>En atención por un área</span></article>
+                <article class="kpi-card"><div class="kpi-icon"><span class="material-symbols-outlined">task_alt</span></div><p>Solucionados</p><strong id="kpi-total-solucionados" th:text="${totalSolucionados}">0</strong><span>Con atención concluida</span></article>
+                <article class="kpi-card"><div class="kpi-icon"><span class="material-symbols-outlined">block</span></div><p>Rechazados</p><strong id="kpi-total-rechazados" th:text="${totalRechazados}">0</strong><span>Reportes rechazados</span></article>
+                <article class="kpi-card"><div class="kpi-icon"><span class="material-symbols-outlined">apartment</span></div><p>Departamentos</p><strong id="kpi-total-departamentos" th:text="${totalDepartamentos}">0</strong><span>Áreas registradas</span></article>
+                <article class="kpi-card"><div class="kpi-icon"><span class="material-symbols-outlined">groups</span></div><p>Alumnos</p><strong id="kpi-total-alumnos" th:text="${totalAlumnos}">0</strong><span>Usuarios registrados</span></article>
+            </div>
         </section>
 
         <!-- Sección 2: Reportes -->
-        <section id="view-reportes" class="vista-seccion" style="display: none;">
-            <h2>Gestión de Reportes</h2>
-
-            <table id="tabla-reportes" border="1">
+        <section id="view-reportes" class="vista-seccion space-y-6" style="display: none;">
+            <div>
+                <p class="mb-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#3B9BA8] dark:text-[#73CEDB]">Seguimiento</p>
+                <h1 class="text-3xl font-extrabold tracking-tight">Gestión de reportes</h1>
+                <p class="mt-2 text-sm text-[var(--text-muted)]">Consulta el estado, responsable y detalles de cada reporte.</p>
+            </div>
+            <div class="surface-card table-scroll">
+            <table id="tabla-reportes" class="admin-table">
                 <thead>
                     <tr>
                         <th>Título</th>
@@ -84,30 +133,32 @@
                         <td th:text="${r.categoria != null ? r.categoria.etiqueta : 'Sin categoría'}">Categoría</td>
                         <td th:text="${r.visibilidad}">Visibilidad</td>
                         <td th:text="${r.fechaCreacionFormateada}">Fecha</td>
-                        <td th:text="${r.estado}">Estado</td>
+                        <td><span class="status-chip" th:classappend="${'status-' + r.estado.name().toLowerCase()}" th:text="${r.estado}">Estado</span></td>
                         <td th:text="${r.departamento != null ? r.departamento.nombre : 'Sin asignar'}">Departamento</td>
-                        <td>
-                            <a th:href="@{/administrador/reporte/{id}(id=${r.id})}">Ver detalle</a>
-                            <button type="button"
-                                    class="btn-eliminar-reporte"
-                                    th:attr="data-reporte-id=${r.id}">
-                                Eliminar
+                        <td class="actions-cell">
+                            <a class="table-action" th:href="@{/administrador/reporte/{id}(id=${r.id})}"><span class="material-symbols-outlined">open_in_new</span>Ver detalle</a>
+                            <button type="button" class="table-action danger btn-eliminar-reporte" th:attr="data-reporte-id=${r.id}">
+                                <span class="material-symbols-outlined">delete</span>Eliminar
                             </button>
                         </td>
                     </tr>
                 </tbody>
             </table>
+            </div>
         </section>
 
         <!-- Sección 3: Departamentos -->
-        <section id="view-departamentos" class="vista-seccion" style="display: none;">
-            <h2>Gestión de Departamentos</h2>
-
-            <div>
-                <a th:href="@{/administrador/departamentos/registrar}">Registrar departamento</a>
+        <section id="view-departamentos" class="vista-seccion space-y-6" style="display: none;">
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                    <p class="mb-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#3B9BA8] dark:text-[#73CEDB]">Áreas responsables</p>
+                    <h1 class="text-3xl font-extrabold tracking-tight">Gestión de departamentos</h1>
+                    <p class="mt-2 text-sm text-[var(--text-muted)]">Administra las áreas y sus cuentas de acceso.</p>
+                </div>
+                <a class="primary-action" th:href="@{/administrador/departamentos/registrar}"><span class="material-symbols-outlined">add</span>Registrar departamento</a>
             </div>
-
-            <table id="tabla-departamentos" border="1">
+            <div class="surface-card table-scroll">
+            <table id="tabla-departamentos" class="admin-table">
                 <thead>
                     <tr>
                         <th>Nombre del departamento</th>
@@ -121,24 +172,27 @@
                         <td th:text="${d.nombre}">Departamento</td>
                         <td th:text="${d.descripcion != null and !#strings.isEmpty(d.descripcion) ? d.descripcion : 'Sin descripción'}">Descripción</td>
                         <td th:text="${d.reportesAsignados != null ? #lists.size(d.reportesAsignados) : 0}">0</td>
-                        <td>
-                            <a th:href="@{/administrador/departamento/{id}/editar(id=${d.id})}">Editar</a>
-                            <button type="button"
-                                    class="btn-eliminar-departamento"
-                                    th:attr="data-departamento-id=${d.id}">
-                                Eliminar
+                        <td class="actions-cell">
+                            <a class="table-action" th:href="@{/administrador/departamento/{id}/editar(id=${d.id})}"><span class="material-symbols-outlined">edit</span>Editar</a>
+                            <button type="button" class="table-action danger btn-eliminar-departamento" th:attr="data-departamento-id=${d.id}">
+                                <span class="material-symbols-outlined">delete</span>Eliminar
                             </button>
                         </td>
                     </tr>
                 </tbody>
             </table>
+            </div>
         </section>
 
         <!-- Sección 4: Alumnos -->
-        <section id="view-alumnos" class="vista-seccion" style="display: none;">
-            <h2>Gestión de Alumnos</h2>
-
-            <table id="tabla-alumnos" border="1">
+        <section id="view-alumnos" class="vista-seccion space-y-6" style="display: none;">
+            <div>
+                <p class="mb-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#3B9BA8] dark:text-[#73CEDB]">Comunidad</p>
+                <h1 class="text-3xl font-extrabold tracking-tight">Gestión de alumnos</h1>
+                <p class="mt-2 text-sm text-[var(--text-muted)]">Consulta la información de los alumnos registrados.</p>
+            </div>
+            <div class="surface-card table-scroll">
+            <table id="tabla-alumnos" class="admin-table">
                 <thead>
                     <tr>
                         <th>Foto / Iniciales</th>
@@ -175,35 +229,52 @@
                                 Ver credencial
                             </a>
                             <span th:unless="${a.rutaArchivoCredencial != null and !#strings.isEmpty(a.rutaArchivoCredencial)}">
-                                Credencial no agregada
+                                <span class="text-[var(--text-muted)]">Credencial no agregada</span>
                             </span>
                         </td>
-                        <td>
-                            <button type="button"
-                                    class="btn-eliminar-alumno"
-                                    th:attr="data-alumno-id=${a.id}">
-                                Eliminar
+                        <td class="actions-cell">
+                            <button type="button" class="table-action danger btn-eliminar-alumno" th:attr="data-alumno-id=${a.id}">
+                                <span class="material-symbols-outlined">delete</span>Eliminar
                             </button>
                         </td>
                     </tr>
                 </tbody>
             </table>
+            </div>
         </section>
-    </main>
+        </main>
+        </div>
+    </div>
 
     <script th:inline="javascript">
         const conteoPorCategoria = /*[[${conteoPorCategoria}]]*/ {};
         const conteoPorEstado = /*[[${conteoPorEstado}]]*/ {};
 
         function switchView(vista) {
+            const activa = document.getElementById(`view-${vista}`);
+            if (!activa) return;
             document.querySelectorAll('.vista-seccion').forEach((sec) => {
                 sec.style.display = 'none';
             });
-            const activa = document.getElementById(`view-${vista}`);
-            if (activa) {
-                activa.style.display = 'block';
+            activa.style.display = 'block';
+            if (window.location.hash !== `#${vista}`) {
+                window.history.replaceState(null, '', `#${vista}`);
+            }
+            document.querySelectorAll('.admin-nav-button').forEach((button) => {
+                button.removeAttribute('aria-current');
+            });
+            const botonActivo = document.querySelector(`.admin-nav-button[onclick="switchView('${vista}')"]`);
+            if (botonActivo) botonActivo.setAttribute('aria-current', 'page');
+            if (vista === 'dashboard') {
+                if (graficaCategoria) graficaCategoria.resize();
+                if (graficaEstado) graficaEstado.resize();
             }
         }
+
+        window.addEventListener('hashchange', () => {
+            const vista = window.location.hash.slice(1);
+            if (vista) switchView(vista);
+        });
 
         function mostrarMensaje(texto) {
             const box = document.getElementById('mensaje-ajax');
@@ -254,7 +325,19 @@
         let graficaCategoria = null;
         let graficaEstado = null;
 
+        function obtenerColorTextoGrafica() {
+            return document.documentElement.classList.contains('dark') ? '#E7EFF2' : '#2B313F';
+        }
+
+        function obtenerColorCuadriculaGrafica() {
+            return document.documentElement.classList.contains('dark')
+                ? 'rgba(231, 239, 242, 0.14)'
+                : 'rgba(43, 49, 63, 0.14)';
+        }
+
         function inicializarGraficas() {
+            const colorTexto = obtenerColorTextoGrafica();
+            const colorCuadricula = obtenerColorCuadriculaGrafica();
             const ctxCat = document.getElementById('grafica-categoria');
             if (ctxCat && typeof Chart !== 'undefined') {
                 graficaCategoria = new Chart(ctxCat, {
@@ -263,12 +346,31 @@
                         labels: Object.keys(conteoPorCategoria),
                         datasets: [{
                             label: 'Reportes por categoría',
-                            data: Object.values(conteoPorCategoria)
+                            data: Object.values(conteoPorCategoria),
+                            backgroundColor: 'rgba(89, 185, 198, 0.68)',
+                            borderColor: '#3B9BA8',
+                            borderWidth: 1,
+                            borderRadius: 8
                         }]
                     },
                     options: {
                         responsive: true,
-                        maintainAspectRatio: false
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: colorTexto }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: { color: colorTexto },
+                                grid: { color: colorCuadricula }
+                            },
+                            y: {
+                                ticks: { color: colorTexto },
+                                grid: { color: colorCuadricula }
+                            }
+                        }
                     }
                 });
             }
@@ -281,12 +383,20 @@
                         labels: Object.keys(conteoPorEstado),
                         datasets: [{
                             label: 'Reportes por estado',
-                            data: Object.values(conteoPorEstado)
+                            data: Object.values(conteoPorEstado),
+                            backgroundColor: ['#F97316', '#3B82F6', '#22C55E', '#EF4444'],
+                            borderColor: getComputedStyle(document.documentElement).getPropertyValue('--bg-card').trim(),
+                            borderWidth: 3
                         }]
                     },
                     options: {
                         responsive: true,
-                        maintainAspectRatio: false
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: colorTexto }
+                            }
+                        }
                     }
                 });
             }
@@ -389,7 +499,50 @@
         });
 
         renderizarAvataresAlumnos();
+        if (typeof Chart !== 'undefined') {
+            Chart.defaults.color = document.documentElement.classList.contains('dark') ? '#E7EFF2' : '#2B313F';
+        }
         inicializarGraficas();
+        const vistaInicial = window.location.hash.slice(1);
+        if (vistaInicial) switchView(vistaInicial);
+    </script>
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const themeLabel = document.getElementById('theme-label');
+
+        function applyTheme(mode) {
+            const isDark = mode === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            document.body.classList.toggle('dark-mode', isDark);
+            themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+            themeLabel.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+            localStorage.setItem('theme', mode);
+            if (typeof Chart !== 'undefined') {
+                const colorTexto = obtenerColorTextoGrafica();
+                const colorCuadricula = obtenerColorCuadriculaGrafica();
+                Chart.defaults.color = colorTexto;
+                if (graficaCategoria) {
+                    graficaCategoria.options.plugins.legend.labels.color = colorTexto;
+                    graficaCategoria.options.scales.x.ticks.color = colorTexto;
+                    graficaCategoria.options.scales.x.grid.color = colorCuadricula;
+                    graficaCategoria.options.scales.y.ticks.color = colorTexto;
+                    graficaCategoria.options.scales.y.grid.color = colorCuadricula;
+                    graficaCategoria.update();
+                }
+                if (graficaEstado) {
+                    graficaEstado.options.plugins.legend.labels.color = colorTexto;
+                    graficaEstado.data.datasets[0].borderColor =
+                        getComputedStyle(document.documentElement).getPropertyValue('--bg-card').trim();
+                    graficaEstado.update();
+                }
+            }
+        }
+
+        applyTheme(localStorage.getItem('theme') || 'light');
+        themeToggle.addEventListener('click', () => {
+            applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+        });
     </script>
 </body>
 </html>
