@@ -3,61 +3,125 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar Datos del Departamento</title>
+    <title>Editar cuenta · Reportes ESCOM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <script>
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' };</script>
+    <link rel="stylesheet" th:href="@{/css/departamento-editarDatos.css}">
+    <link rel="stylesheet" th:href="@{/css/panel-sidebar.css}">
 </head>
-<body>
-    <header>
-        <a th:href="@{/departamento/inicio}">Regresar a inicio</a>
-        <h1>Editar Datos del Departamento</h1>
-    </header>
+<body class="min-h-screen bg-[var(--bg-primary)] text-[var(--text-main)] antialiased">
+    <div class="app-shell">
+        <aside class="app-sidebar">
+            <div class="sidebar-identity">
+                <a class="sidebar-home" th:href="@{/departamento/inicio#dashboard}" aria-label="Regresar al inicio" title="Regresar al inicio">
+                    <span class="material-symbols-outlined">home</span><span>Inicio</span>
+                </a>
+            </div>
+            <nav aria-label="Navegación del departamento" class="sidebar-navigation">
+                <ul class="sidebar-nav-list">
+                    <li><a class="sidebar-nav-link" th:href="@{/departamento/inicio#dashboard}"><span class="material-symbols-outlined">space_dashboard</span>Dashboard</a></li>
+                    <li><a class="sidebar-nav-link" th:href="@{/departamento/inicio#reportes}"><span class="material-symbols-outlined">assignment</span>Reportes</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-actions">
+                <button type="button" id="theme-toggle" class="theme-btn sidebar-theme-button" aria-label="Cambiar modo de color" title="Cambiar tema">
+                    <span class="material-symbols-outlined" id="theme-icon">dark_mode</span><span class="sidebar-theme-label" id="theme-label">Modo oscuro</span>
+                </button>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="sidebar-logout-button" aria-label="Cerrar sesión" title="Cerrar sesión"><span class="material-symbols-outlined">logout</span><span>Cerrar sesión</span></button>
+                </form>
+            </div>
+        </aside>
+        <div class="app-content">
 
-    <main>
-        <div th:if="${success != null}">
-            <p th:text="${success}"></p>
+    <main class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+        <div>
+            <p class="mb-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#3B9BA8] dark:text-[#73CEDB]">Cuenta del departamento</p>
+            <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Editar datos</h1>
+            <p class="mt-2 text-sm text-[var(--text-muted)]">Actualiza el nombre, la información de contacto y las credenciales de acceso.</p>
         </div>
-        <div th:if="${error != null}">
-            <p th:text="${error}"></p>
-        </div>
 
-        <section id="formulario-editar-departamento">
-            <h2>Información del departamento</h2>
+        <div th:if="${success != null}" class="flex items-center gap-3 rounded-2xl border border-[#59B9C6]/40 bg-[#59B9C6]/15 px-5 py-4 text-sm font-semibold"><span class="material-symbols-outlined text-[#3B9BA8] dark:text-[#73CEDB]">check_circle</span><p th:text="${success}"></p></div>
+        <div th:if="${error != null}" class="flex items-center gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm font-semibold text-red-700 dark:text-red-300"><span class="material-symbols-outlined">error</span><p th:text="${error}"></p></div>
 
-            <form th:action="@{/departamento/editar-datos}" method="post">
-                <div>
-                    <label for="nombre">Nombre del departamento:</label>
-                    <input type="text" id="nombre" name="nombre" th:value="${departamento.nombre}" required>
+        <section id="formulario-editar-departamento" class="surface-card">
+            <div class="mb-6 flex items-center gap-3 border-b border-[var(--border-subtle)] pb-5">
+                <span class="section-icon"><span class="material-symbols-outlined">manage_accounts</span></span>
+                <div><h2 class="text-xl font-extrabold">Información del departamento</h2><p class="text-sm text-[var(--text-muted)]">Los campos nombre y usuario son obligatorios.</p></div>
+            </div>
+
+            <form th:action="@{/departamento/editar-datos}" method="post" class="space-y-5">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="field-label" for="nombre">Nombre del departamento <span class="required-mark">*</span></label>
+                        <input class="form-control" type="text" id="nombre" name="nombre" th:value="${departamento.nombre}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="field-label" for="username">Nombre de usuario <span class="required-mark">*</span></label>
+                        <input class="form-control" type="text" id="username" name="username" th:value="${departamento.username}" autocomplete="username" required>
+                    </div>
+
+                    <div class="form-group form-span">
+                        <label class="field-label" for="descripcion">Descripción <span class="optional-mark">(opcional)</span></label>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="3" th:text="${departamento.descripcion}"></textarea>
+                    </div>
+
+                    <div class="form-group form-span">
+                        <label class="field-label" for="password">Nueva contraseña <span class="optional-mark">(opcional)</span></label>
+                        <input class="form-control" type="password" id="password" name="password" placeholder="Déjala en blanco para conservar la actual" autocomplete="new-password">
+                        <p class="field-hint">La contraseña no cambiará si dejas este campo vacío.</p>
+                    </div>
                 </div>
-                <br>
-                <div>
-                    <label for="descripcion">Descripción:</label>
-                    <textarea id="descripcion" name="descripcion" rows="3" th:text="${departamento.descripcion}"></textarea>
+
+                <div class="flex flex-col-reverse justify-end gap-3 border-t border-[var(--border-subtle)] pt-5 sm:flex-row">
+                    <a class="secondary-action" th:href="@{/departamento/inicio}">Cancelar</a>
+                    <button class="primary-action" type="submit"><span class="material-symbols-outlined">save</span>Guardar cambios</button>
                 </div>
-                <br>
-                <div>
-                    <label for="username">Nombre de usuario:</label>
-                    <input type="text" id="username" name="username" th:value="${departamento.username}" required>
-                </div>
-                <br>
-                <div>
-                    <label for="password">Nueva contraseña (opcional):</label>
-                    <input type="password" id="password" name="password" placeholder="Déjala en blanco para conservar la actual">
-                </div>
-                <br>
-                <button type="submit">Guardar cambios</button>
             </form>
         </section>
 
-        <hr>
-
-        <section id="eliminar-departamento">
-            <h2>Eliminar cuenta del departamento</h2>
-            <p>Esta acción eliminará el departamento y desvinculará los reportes y comentarios asociados.</p>
-
-            <form th:action="@{/departamento/eliminar}" method="post"
-                  onsubmit="return confirm('¿Seguro que deseas eliminar este departamento? Esta acción no se puede deshacer.');">
-                <button type="submit">Eliminar departamento</button>
-            </form>
+        <section id="eliminar-departamento" class="danger-card">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-start gap-3">
+                    <span class="danger-icon"><span class="material-symbols-outlined">warning</span></span>
+                    <div><h2 class="text-lg font-extrabold">Eliminar cuenta del departamento</h2><p class="mt-1 max-w-2xl text-sm text-[var(--text-muted)]">Se eliminará la cuenta y se desvincularán sus reportes y comentarios asociados. Esta acción no se puede deshacer.</p></div>
+                </div>
+                <form th:action="@{/departamento/eliminar}" method="post"
+                      onsubmit="return confirm('¿Seguro que deseas eliminar este departamento? Esta acción no se puede deshacer.');">
+                    <button class="danger-action" type="submit"><span class="material-symbols-outlined">delete</span>Eliminar departamento</button>
+                </form>
+            </div>
         </section>
     </main>
+        </div>
+    </div>
+
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const themeLabel = document.getElementById('theme-label');
+
+        function applyTheme(mode) {
+            const isDark = mode === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            document.body.classList.toggle('dark-mode', isDark);
+            themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+            themeLabel.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+            localStorage.setItem('theme', mode);
+        }
+
+        applyTheme(localStorage.getItem('theme') || 'light');
+        themeToggle.addEventListener('click', () => {
+            applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+        });
+    </script>
 </body>
 </html>

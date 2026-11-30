@@ -3,77 +3,118 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Información del Reporte - Departamento</title>
+    <title>Detalle del reporte · Reportes ESCOM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+    <script>
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config = { darkMode: 'class' };</script>
+    <link rel="stylesheet" th:href="@{/css/departamento-infoReporte.css}">
+    <link rel="stylesheet" th:href="@{/css/panel-sidebar.css}">
 </head>
-<body>
-    <header>
-        <a th:href="@{/departamento/inicio}">Regresar a inicio</a>
-        <h1 th:text="${reporte.titulo}">Título</h1>
-    </header>
+<body class="min-h-screen bg-[var(--bg-primary)] text-[var(--text-main)] antialiased">
+    <div class="app-shell">
+        <aside class="app-sidebar">
+            <div class="sidebar-identity">
+                <a class="sidebar-home" th:href="@{/departamento/inicio#dashboard}" aria-label="Regresar al inicio" title="Regresar al inicio">
+                    <span class="material-symbols-outlined">home</span><span>Inicio</span>
+                </a>
+            </div>
+            <nav aria-label="Navegación del departamento" class="sidebar-navigation">
+                <ul class="sidebar-nav-list">
+                    <li><a class="sidebar-nav-link" th:href="@{/departamento/inicio#dashboard}"><span class="material-symbols-outlined">space_dashboard</span>Dashboard</a></li>
+                    <li><a class="sidebar-nav-link" aria-current="page" th:href="@{/departamento/inicio#reportes}"><span class="material-symbols-outlined">assignment</span>Reportes</a></li>
+                </ul>
+            </nav>
+            <div class="sidebar-actions">
+                <button type="button" id="theme-toggle" class="theme-btn sidebar-theme-button" aria-label="Cambiar modo de color" title="Cambiar tema">
+                    <span class="material-symbols-outlined" id="theme-icon">dark_mode</span><span class="sidebar-theme-label" id="theme-label">Modo oscuro</span>
+                </button>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="sidebar-logout-button" aria-label="Cerrar sesión" title="Cerrar sesión"><span class="material-symbols-outlined">logout</span><span>Cerrar sesión</span></button>
+                </form>
+            </div>
+        </aside>
+        <div class="app-content">
 
-    <main>
-        <div th:if="${success != null}">
-            <p th:text="${success}"></p>
+    <main class="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <p class="mb-2 text-xs font-extrabold uppercase tracking-[0.18em] text-[#3B9BA8] dark:text-[#73CEDB]">Atención · Reporte <span th:text="${reporte.id}">ID</span></p>
+                <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl" th:text="${reporte.titulo}">Título</h1>
+            </div>
+            <span class="status-chip text-sm" id="encabezado-estado" th:text="${reporte.estado}">ASIGNADO</span>
         </div>
-        <div th:if="${error != null}">
-            <p th:text="${error}"></p>
-        </div>
-        <div id="mensaje-ajax"></div>
+
+        <div th:if="${success != null}" class="flex items-center gap-3 rounded-2xl border border-[#59B9C6]/40 bg-[#59B9C6]/15 px-5 py-4 text-sm font-semibold"><span class="material-symbols-outlined text-[#3B9BA8] dark:text-[#73CEDB]">check_circle</span><p th:text="${success}"></p></div>
+        <div th:if="${error != null}" class="flex items-center gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-4 text-sm font-semibold text-red-700 dark:text-red-300"><span class="material-symbols-outlined">error</span><p th:text="${error}"></p></div>
+        <div id="mensaje-ajax" role="status" class="ajax-message rounded-2xl border border-[#59B9C6]/40 bg-[#59B9C6]/15 px-5 py-4 text-sm font-semibold"></div>
 
         <!-- Datos del reporte, foto y votos -->
-        <section id="datos-reporte">
-            <h2>Datos del reporte</h2>
-            <p><strong>ID:</strong> <span th:text="${reporte.id}"></span></p>
-            <p><strong>Autor:</strong> <span th:text="${reporte.alumno != null ? reporte.alumno.nombre + ' ' + reporte.alumno.apellidos : 'Anónimo'}"></span></p>
-            <p><strong>Fecha de creación:</strong> <span th:text="${reporte.fechaCreacionFormateada}"></span></p>
-            <p><strong>Departamento asignado:</strong> <span th:text="${reporte.departamento != null ? reporte.departamento.nombre : 'Sin asignar'}"></span></p>
-            <p><strong>Estado:</strong> <span id="texto-estado" th:text="${reporte.estado}">ASIGNADO</span></p>
-            <p><strong>Categoría:</strong> <span th:text="${reporte.categoria != null ? reporte.categoria.etiqueta : 'Sin categoría'}"></span></p>
-            <p><strong>Visibilidad:</strong> <span th:text="${reporte.visibilidad}"></span></p>
-            <p><strong>Ubicación:</strong> <span th:text="${reporte.ubicacion}"></span></p>
-            <p><strong>Descripción:</strong> <span th:text="${reporte.descripcion}"></span></p>
-
+        <section id="datos-reporte" class="surface-card">
+            <div class="mb-5 flex items-center gap-3">
+                <span class="section-icon"><span class="material-symbols-outlined">description</span></span>
+                <div><h2 class="text-xl font-extrabold">Información del reporte</h2><p class="text-sm text-[var(--text-muted)]">Datos y seguimiento actual de la incidencia</p></div>
+            </div>
+            <div class="details-grid">
+                <div class="info-item"><span>ID del reporte</span><strong th:text="${reporte.id}"></strong></div>
+                <div class="info-item"><span>Autor</span><strong th:text="${reporte.alumno != null ? reporte.alumno.nombre + ' ' + reporte.alumno.apellidos : 'Anónimo'}"></strong></div>
+                <div class="info-item"><span>Fecha de creación</span><strong th:text="${reporte.fechaCreacionFormateada}"></strong></div>
+                <div class="info-item"><span>Departamento asignado</span><strong th:text="${reporte.departamento != null ? reporte.departamento.nombre : 'Sin asignar'}"></strong></div>
+                <div class="info-item"><span>Estado</span><strong id="texto-estado" th:text="${reporte.estado}">ASIGNADO</strong></div>
+                <div class="info-item"><span>Categoría</span><strong th:text="${reporte.categoria != null ? reporte.categoria.etiqueta : 'Sin categoría'}"></strong></div>
+                <div class="info-item"><span>Visibilidad</span><strong th:text="${reporte.visibilidad}"></strong></div>
+                <div class="info-item"><span>Ubicación</span><strong th:text="${reporte.ubicacion}"></strong></div>
+                <div class="info-item description-item"><span>Descripción</span><p th:text="${reporte.descripcion}"></p></div>
+            </div>
             <div th:if="${reporte.rutaFotoPublicacion != null and !#strings.isEmpty(reporte.rutaFotoPublicacion)}">
-                <img th:src="@{${reporte.rutaFotoPublicacion}}" alt="Foto del reporte" width="300">
+                <h3 class="mb-3 mt-6 text-sm font-bold text-[var(--text-muted)]">Evidencia adjunta</h3>
+                <img class="report-evidence" th:src="@{${reporte.rutaFotoPublicacion}}" alt="Foto del reporte">
             </div>
 
-            <p>
-                <strong>Votos positivos:</strong> <span th:text="${cantidadVotosPositivos}">0</span>
-                | <strong>Votos negativos:</strong> <span th:text="${cantidadVotosNegativos}">0</span>
-            </p>
+            <div class="mt-6 flex flex-wrap gap-3">
+                <span class="vote-chip"><span class="material-symbols-outlined">thumb_up</span>Votos positivos: <strong th:text="${cantidadVotosPositivos}">0</strong></span>
+                <span class="vote-chip negative"><span class="material-symbols-outlined">thumb_down</span>Votos negativos: <strong th:text="${cantidadVotosNegativos}">0</strong></span>
+            </div>
         </section>
 
-        <hr>
-
         <!-- Cambio de estado del reporte -->
-        <section id="gestion-estado">
-            <h2>Cambiar estado del reporte</h2>
+        <section id="gestion-estado" class="surface-card">
+            <div class="mb-5 flex items-center gap-3">
+                <span class="section-icon"><span class="material-symbols-outlined">published_with_changes</span></span>
+                <div><h2 class="text-xl font-extrabold">Actualizar estado</h2><p class="text-sm text-[var(--text-muted)]">Indica el resultado de la atención del reporte.</p></div>
+            </div>
 
-            <form id="form-cambiar-estado" th:attr="data-reporte-id=${reporte.id}">
-                <label for="estado">Estado del reporte:</label>
-                <select id="estado" name="estado" required>
+            <form id="form-cambiar-estado" class="management-form" th:attr="data-reporte-id=${reporte.id}">
+                <label class="field-label" for="estado">Estado del reporte</label>
+                <select class="form-control" id="estado" name="estado" required>
                     <option value="ASIGNADO" th:selected="${reporte.estado != null and reporte.estado.name() == 'ASIGNADO'}">ASIGNADO</option>
                     <option value="SOLUCIONADO" th:selected="${reporte.estado != null and reporte.estado.name() == 'SOLUCIONADO'}">SOLUCIONADO</option>
                     <option value="RECHAZADO" th:selected="${reporte.estado != null and reporte.estado.name() == 'RECHAZADO'}">RECHAZADO</option>
                 </select>
-                <button type="submit">Cambiar estado</button>
+                <button class="primary-action" type="submit"><span class="material-symbols-outlined">save</span>Guardar estado</button>
             </form>
         </section>
 
-        <hr>
-
         <!-- Comentarios -->
-        <section id="comentarios">
-            <h2>Comentarios (<span id="total-comentarios" th:text="${#lists.size(comentarios)}">0</span>)</h2>
+        <section id="comentarios" class="surface-card">
+            <div class="mb-5 flex items-center gap-3">
+                <span class="section-icon"><span class="material-symbols-outlined">forum</span></span>
+                <div><h2 class="text-xl font-extrabold">Comentarios <span class="text-[#3B9BA8] dark:text-[#73CEDB]">(<span id="total-comentarios" th:text="${#lists.size(comentarios)}">0</span>)</span></h2><p class="text-sm text-[var(--text-muted)]">Conversación relacionada con el reporte</p></div>
+            </div>
 
-            <form id="form-comentario" th:attr="data-reporte-id=${reporte.id}">
-                <label for="contenido">Agregar comentario:</label>
-                <textarea id="contenido" name="contenido" rows="3" maxlength="1000" required></textarea>
-                <button type="submit">Comentar</button>
+            <form id="form-comentario" class="comment-form" th:attr="data-reporte-id=${reporte.id}">
+                <label class="field-label" for="contenido">Agregar comentario</label>
+                <textarea class="form-control" id="contenido" name="contenido" rows="3" maxlength="1000" placeholder="Escribe un comentario..." required></textarea>
+                <button class="primary-action" type="submit"><span class="material-symbols-outlined">send</span>Publicar comentario</button>
             </form>
 
-            <ul id="lista-comentarios">
-                <li th:each="c : ${comentarios}" th:attr="data-comentario-id=${c.id}">
+            <ul id="lista-comentarios" class="comment-list">
+                <li class="comment-item" th:each="c : ${comentarios}" th:attr="data-comentario-id=${c.id}">
                     <span class="avatar-comentario"
                           th:attr="
                               data-foto=${c.alumno != null ? c.alumno.rutaFotoPerfil : ''},
@@ -90,19 +131,21 @@
                         c.administrador != null ? c.administrador.username + ' (Administrador)' :
                         c.departamento != null ? c.departamento.nombre + ' (Departamento)' :
                         'Anónimo'
-                    }">Autor</strong>:
-                    <span th:text="${c.contenido}">Comentario</span>
-                    <small th:text="${c.fechaFormateada}"></small>
-                    <button type="button"
-                            class="btn-eliminar-comentario"
+                    }">Autor</strong>
+                    <p class="comment-content" th:text="${c.contenido}">Comentario</p>
+                    <small class="comment-date" th:text="${c.fechaFormateada}"></small>
+                    <button type="button" class="table-action danger btn-eliminar-comentario"
                             th:if="${c.departamento != null and c.departamento.id == departamento.id}"
                             th:attr="data-comentario-id=${c.id}">
+                        <span class="material-symbols-outlined">delete</span>
                         Eliminar
                     </button>
                 </li>
             </ul>
         </section>
     </main>
+        </div>
+    </div>
 
     <script>
         const listaComentarios = document.getElementById('lista-comentarios');
@@ -184,6 +227,8 @@
                     if (textoEstadoEl && data.estado) {
                         textoEstadoEl.textContent = data.estado;
                     }
+                    const encabezadoEstado = document.getElementById('encabezado-estado');
+                    if (encabezadoEstado && data.estado) encabezadoEstado.textContent = data.estado;
                     mostrarMensaje(data.mensaje || 'Estado actualizado correctamente.');
                 } else {
                     alert(data.error || 'No se pudo cambiar el estado.');
@@ -232,6 +277,7 @@
 
                 if (res.ok) {
                     const li = document.createElement('li');
+                    li.className = 'comment-item';
                     if (data.comentarioId) {
                         li.dataset.comentarioId = data.comentarioId;
                     }
@@ -274,6 +320,25 @@
                 }
             });
         }
+    </script>
+    <script>
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const themeLabel = document.getElementById('theme-label');
+
+        function applyTheme(mode) {
+            const isDark = mode === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            document.body.classList.toggle('dark-mode', isDark);
+            themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+            themeLabel.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+            localStorage.setItem('theme', mode);
+        }
+
+        applyTheme(localStorage.getItem('theme') || 'light');
+        themeToggle.addEventListener('click', () => {
+            applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+        });
     </script>
 </body>
 </html>
