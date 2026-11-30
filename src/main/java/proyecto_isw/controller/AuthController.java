@@ -13,8 +13,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import proyecto_isw.model.Administrador;
 import proyecto_isw.model.Alumno;
+import proyecto_isw.model.Departamento;
 import proyecto_isw.repository.AdministradorRepository;
 import proyecto_isw.repository.AlumnoRepository;
+import proyecto_isw.repository.DepartamentoRepository;
 
 @Controller
 public class AuthController {
@@ -24,6 +26,9 @@ public class AuthController {
 
     @Autowired
     private AlumnoRepository alumnoRepository;
+
+    @Autowired
+    private DepartamentoRepository departamentoRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -59,7 +64,15 @@ public class AuthController {
             session.setAttribute("rol", "ADMINISTRADOR");
             return "redirect:/administrador/inicio";
         }
-        
+
+        // Buscar al departamento en la base de datos mediante su nombre de usuario
+        Departamento departamento = departamentoRepository.findByUsername(usuario).orElse(null);
+        if (departamento != null && passwordEncoder.matches(password, departamento.getPassword())) {
+            session.setAttribute("usuario", departamento);
+            session.setAttribute("rol", "DEPARTAMENTO");
+            return "redirect:/departamento/inicio";
+        }
+
         // Mostrar un mensaje de error si los datos ingresados son incorrectos 
         model.addAttribute("error", "Usuario o contraseña incorrectos");
         return "login";
