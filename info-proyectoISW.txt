@@ -1,0 +1,203 @@
+1. Descripción General del Proyecto
+
+El proyecto consiste en el desarrollo de una Plataforma Web de Gestión de Reportes Escolares para la ESCOM. El objetivo principal es centralizar, organizar y acelerar la atención de las incidencias internas, así como dar seguimiento a los reportes relacionados con infraestructura, mobiliario y equipamiento, servicios básicos, limpieza y áreas comunes, tecnología e internet, seguridad y prevención, servicios escolares, servicios académicos y servicios administrativos dentro del plantel.
+Los alumnos pueden registrar reportes sobre fallas en las instalaciones o servicios, configurarlos como públicos o privados, agregar descripciones detalladas, ubicación, evidencia fotográfica y recibir notificaciones sobre el avance de sus publicaciones. En los reportes públicos, la comunidad estudiantil puede interactuar mediante votos y comentarios con el fin de respaldar y aportar contexto sobre las incidencias visibles en el feed.
+Por otro lado, la plataforma cuenta con un módulo de administración para supervisar los casos, asignar los reportes a los departamentos correspondientes y moderar la actividad, además de un módulo para cada departamento encargado de atender los reportes delegados, registrar avances y actualizar su estado hasta su resolución.
+
+
+2. Características Centrales del Funcionamiento
+
+• Visibilidad por reporte: Los reportes pueden ser públicos o privados. Los reportes privados no aparecen en el feed general y solo son consultables por su alumno creador y por los roles institucionales correspondientes.
+• Interacción y trazabilidad: Permite votación única por alumno y reporte, comentarios en orden cronológico, notificaciones persistentes para el alumno autor ante eventos relevantes y archivos adjuntos gestionados mediante FileUploadService.
+• Ciclo de vida y cierre: Los reportes avanzan mediante PENDIENTE, ASIGNADO, SOLUCIONADO y RECHAZADO. Los estados SOLUCIONADO y RECHAZADO cierran el reporte e impiden nuevas modificaciones, votos o comentarios.
+
+
+3. Flujo de Trabajo del Sistema
+
+Paso 1: Detección y Registro (Rol: Alumno)
+• Identificación del problema: El alumno detecta una falla en las instalaciones o servicios de la ESCOM (por ejemplo, falta de conectividad o problemas en un laboratorio).
+• Creación del reporte: Tras iniciar sesión, el alumno llena el formulario con título, descripción, ubicación, categoría, fotografía opcional y visibilidad (PUBLICO o PRIVADO).
+• Estado inicial y publicación: El sistema guarda el reporte en estado PENDIENTE. Si es PUBLICO (y no está RECHAZADO), aparece en el feed de inicio de los alumnos; si es PRIVADO, queda fuera del feed público.
+
+Paso 2: Consulta e Interacción en el Feed (Rol: Alumnos en General)
+• Alcance: Este paso aplica únicamente si el reporte se configuró como Público y no se encuentra en estado rechazado.
+• Interacción estudiantil: Los demás alumnos de la institución pueden visualizar la publicación en el feed que aparece en su página de inicio.
+• Votos y comentarios: En reportes públicos y abiertos, los alumnos pueden votar a favor (flecha arriba), en contra (flecha abajo), cambiar su voto o quitarlo de la publicación. También pueden añadir comentarios para aportar más contexto o confirmar que experimentan el mismo problema y borrar sus propios comentarios. Se generan notificaciones al autor cuando otro alumno vota o comenta.
+
+Paso 3: Supervisión, Asignación y Moderación (Rol: Administrador)
+• Consulta del panel: El administrador revisa los reportes desde su panel general con métricas, gráficas por categoría y estado.
+• Moderación y comunicación: El administrador puede agregar comentarios en reportes abiertos (notificando al alumno autor), eliminar sus propios comentarios o eliminar reportes completos junto con sus dependencias.
+• Asignación a departamento: El administrador asigna el departamento responsable en reportes no cerrados; si el reporte estaba en PENDIENTE, su estado pasa automáticamente a ASIGNADO. También puede cambiar el estado de reportes no cerrados.
+
+Paso 4: Atención y Seguimiento (Rol: Departamento)
+• Bandeja del departamento: El departamento consulta únicamente los reportes asignados a su área, divididos en ASIGNADO, SOLUCIONADO y RECHAZADO.
+• Comunicación de avances: Desde el detalle del reporte asignado, el departamento publica comentarios para dar seguimiento y eliminar sus propios comentarios si lo requiere, notificando al alumno autor.
+
+Paso 5: Resolución o Cierre del Reporte (Rol: Departamento / Administrador)
+• Cierre del reporte: Cuando la incidencia se atiende o se determina su cierre, el estado pasa a SOLUCIONADO (o a RECHAZADO si no procede o está duplicado).
+• Bloqueo posterior: Una vez que el reporte queda en SOLUCIONADO o RECHAZADO, se considera cerrado y ya no admite cambios de estado, nuevos votos ni nuevos comentarios.
+
+
+4. Roles del Sistema y Permisos 
+
+Alumno
+• Registro y Perfil: Crear cuenta con datos académicos y credencial opcional; ver y editar datos personales, foto de perfil, credencial y contraseña, o eliminar su cuenta (eliminando también sus reportes, votos, comentarios y notificaciones).
+• Crear Reporte: Registrar incidencias con título, descripción, categoría, ubicación, visibilidad (PUBLICO o PRIVADO) y evidencia fotográfica opcional, iniciando en estado PENDIENTE.
+• Mis Reportes: Consultar el historial de reportes propios (públicos y privados) con sus métricas de votos y comentarios, ver su detalle y editarlos o eliminarlos únicamente mientras sigan en estado PENDIENTE.
+• Feed Público: Visualizar reportes públicos distintos de rechazados, ordenados del más reciente al más antiguo, con filtros por categoría y búsqueda de texto, además de permisos para votar (positivo/negativo), comentar en reportes abiertos y eliminar sus propios comentarios.
+• Notificaciones: Recibir avisos cuando un administrador o departamento asigna o cambia el estado de sus reportes, o cuando otros usuarios votan o comentan en ellos, pudiendo marcarlas como leídas o eliminarlas.
+
+Administrador
+• Panel Principal (Dashboard): Consultar métricas globales (totales de reportes por estado, departamentos y alumnos) y gráficas de reportes por categoría y por estado.
+• Gestión de Reportes: Visualizar el listado de reportes y acceder al detalle de cada uno para asignar el departamento responsable (pasando automáticamente de PENDIENTE a ASIGNADO) y actualizar estados en reportes no cerrados (exigiendo departamento asignado si pasa a ASIGNADO).
+• Moderación: Agregar comentarios en reportes abiertos (notificando al alumno autor), eliminar sus propios comentarios y eliminar cualquier reporte junto con sus votos, comentarios y notificaciones asociadas.
+• Gestión de Usuarios y Departamentos: Consultar los listados de alumnos y departamentos; registrar, editar y eliminar departamentos (desvinculándolos de sus reportes y comentarios), así como eliminar cuentas de alumnos.
+
+Departamento
+• Bandeja de Reportes Asignados: Visualizar únicamente los reportes asignados a su área, organizados por estado (ASIGNADO, SOLUCIONADO y RECHAZADO) junto con sus métricas de atención.
+• Seguimiento y Comunicación: Acceder al detalle de cada reporte asignado para publicar comentarios sobre avances o diagnóstico (notificando al alumno autor) y eliminar sus propios comentarios en reportes abiertos.
+• Actualización de Estado y Cierre: Cambiar el estado de los reportes asignados no cerrados a ASIGNADO, SOLUCIONADO o RECHAZADO; al quedar en SOLUCIONADO o RECHAZADO, el reporte se cierra y bloquea nuevas interacciones.
+• Gestión de Cuenta: Editar los datos de su departamento (nombre, descripción, usuario y contraseña) o eliminar su propia cuenta.
+
+
+5. Stack Tecnológico 
+
+• Base de Datos: PostgreSQL 
+• BackEnd: Java  gestionado con Maven, utilizando Spring Boot y Spring Data JPA.
+• FrontEnd: HTML5 integrado con el motor de plantillas Thymeleaf, y estilizado con CSS.
+
+
+6. Categorías de los tipos de problemas que se pueden reportar:
+
+Categoría 1. Infraestructura
+Paredes agrietadas o dañadas.
+Techos con filtraciones.
+Puertas o ventanas rotas.
+Pisos dañados.
+Salones en malas condiciones.
+Problemas con escaleras o barandales.
+
+Categoría 2. Mobiliario y equipamiento
+Mesas o sillas rotas.
+Pizarrones dañados.
+Escritorios en malas condiciones.
+Falta de mobiliario.
+Equipos de laboratorio dañados.
+
+Categoría 3. Servicios básicos
+Sanitarios descompuestos.
+Lavabos dañados.
+Falta de agua.
+Lámparas fundidas.
+Contactos eléctricos dañados.
+Falta de iluminación.
+
+Categoría 4. Limpieza y áreas comunes
+Acumulación de basura.
+Áreas verdes descuidadas.
+Jardines en malas condiciones.
+Pasillos sucios.
+Botes de basura dañados.
+Problemas en patios y canchas.
+
+Categoría 5. Tecnología e Internet
+Fallas en la conexión a Internet.
+Computadoras descompuestas.
+Proyectores que no funcionan.
+Problemas con los equipos de laboratorio.
+Fallas en los sistemas o plataformas escolares.
+Problemas con la red Wi-Fi.
+ 
+Categoría 6. Seguridad y prevención
+Señalizaciones dañadas o inexistentes.
+Extintores faltantes o vencidos.
+Salidas de emergencia bloqueadas.
+Zonas con riesgos de accidentes.
+Instalaciones que puedan representar un peligro.
+ 
+Categoría 7. Servicios escolares
+Problemas en la cafetería.
+Problemas con bebederos.
+Fallas en servicios de impresión.
+Problemas con instalaciones deportivas.
+Problemas con el préstamo de libros.
+
+Categoría 8. Servicios académicos
+Problemas con el préstamo de libros.
+Material académico faltante.
+Problemas con laboratorios.
+Recursos educativos que no están disponibles.
+
+Categoría 9. Servicios administrativos
+Problemas con trámites escolares.
+Errores en documentación.
+Fallas en sistemas de consulta.
+Problemas con servicios de atención.
+
+
+7. Estados de los reportes
+
+• Pendiente: El alumno acaba de crear el reporte y todavía no ha sido asignado a un departamento
+• Asignado: El reporte ya fue enviado al departamento responsable y está trabajando para solucionar el problema
+• Solucionado: El departamento o el administrador indican que el problema fue solucionado.
+• Rechazado: El administrador o el departamento asignado determinaron que el reporte no procede, es inválido o está duplicado.
+
+
+8. Estructura de la Base de Datos 
+
+El sistema cuenta con 7 entidades persistentes en PostgreSQL:
+
+• Entidad: Administrador (tabla: administradores)
+• Campos: id (PK, IDENTITY), username (no nulo, único), password (no nulo).
+• Relaciones: OneToMany hacia Comentario (mappedBy = "administrador").
+
+• Entidad: Alumno (tabla: alumnos)
+• Campos: id (PK, IDENTITY), nombre (no nulo), apellidos (no nulo), boleta (no nulo, único), carrera (no nulo), username (no nulo, único), password (no nulo), correo (no nulo, único), telefono (opcional), rutaArchivoCredencial (opcional), rutaFotoPerfil (opcional).
+• Relaciones: OneToMany hacia Reporte, Comentario, Voto y Notificacion.
+
+• Entidad: Departamento (tabla: departamentos)
+• Campos: id (PK, IDENTITY), nombre (no nulo, único), descripcion (opcional), username (no nulo, único), password (no nulo).
+• Relaciones: OneToMany hacia Reporte (mappedBy = "departamento") y Comentario (mappedBy = "departamento").
+
+• Entidad: Reporte (tabla: reportes)
+• Campos: id (PK, IDENTITY), titulo (no nulo, longitud máxima 150), descripcion (no nulo, longitud máxima 2000), categoria (no nulo, EnumType.STRING -> CategoriaReporte), ubicacion (no nulo), rutaFotoPublicacion (opcional), visibilidad (no nulo, EnumType.STRING -> VisibilidadReporte), fechaCreacion (no nulo, LocalDateTime), estado (no nulo, EnumType.STRING -> EstadoReporte).
+• Relaciones FK: alumno_id (ManyToOne, LAZY, no nulo hacia Alumno) y departamento_id (ManyToOne, LAZY, opcional hacia Departamento).
+• Relaciones inversas: OneToMany hacia Comentario, Voto y Notificacion.
+• Campos transitorios (@Transient): votosPositivos (long), votosNegativos (long), cantidadComentarios (long), votoDelAlumno (Integer: 1 positivo, -1 negativo, null sin voto).
+• PrePersist: Si fechaCreacion es null, asigna LocalDateTime.now(); si estado es null, asigna EstadoReporte.PENDIENTE.
+
+• Entidad: Comentario (tabla: comentarios)
+• Campos: id (PK, IDENTITY), contenido (no nulo, longitud máxima 1000), fecha (no nulo, LocalDateTime).
+• Relaciones FK: reporte_id (ManyToOne, LAZY, no nulo hacia Reporte), alumno_id (ManyToOne, LAZY, opcional hacia Alumno), administrador_id (ManyToOne, LAZY, opcional hacia Administrador), departamento_id (ManyToOne, LAZY, opcional hacia Departamento).
+• PrePersist: Si fecha es null, asigna LocalDateTime.now().
+
+• Entidad: Voto (tabla: votos)
+• Campos: id (PK, IDENTITY), positivo (no nulo, boolean; true = positivo, false = negativo), fecha (no nulo, LocalDateTime).
+• Relaciones FK: alumno_id (ManyToOne, LAZY, no nulo hacia Alumno) y reporte_id (ManyToOne, LAZY, no nulo hacia Reporte).
+• Restricciones: Restricción única uk_voto_alumno_reporte sobre ("alumno_id", "reporte_id").
+• PrePersist: Si fecha es null, asigna LocalDateTime.now().
+
+• Entidad: Notificacion (tabla: notificaciones)
+• Campos: id (PK, IDENTITY), mensaje (no nulo, longitud máxima 300), leida (no nulo, boolean, por defecto false), fechaCreacion (no nulo, LocalDateTime).
+• Relaciones FK: alumno_id (ManyToOne, LAZY, no nulo hacia Alumno) y reporte_id (ManyToOne, LAZY, opcional hacia Reporte).
+• PrePersist: Si fechaCreacion es null, asigna LocalDateTime.now().
+
+Comportamiento de eliminación y dependencias:
+• Eliminar un Alumno: Primero elimina sus votos y comentarios en cualquier reporte; luego, por cada reporte creado por el alumno, elimina notificaciones, comentarios y votos ligados al reporte antes de borrar el reporte; enseguida elimina las notificaciones del alumno y finalmente borra al alumno.
+• Eliminar un Reporte: Elimina previamente notificaciones, comentarios y votos asociados al reporte antes de borrarlo.
+• Eliminar un Departamento: Desvincula el departamento (departamento = null) de todos los reportes y comentarios asociados antes de eliminar el registro del departamento.
+
+
+9. Reglas de Negocio
+
+• Los reportes privados no aparecen en el feed: Solamente los puede consultar su creador y los usuarios institucionales autorizados.
+• Los votos son únicos por alumno y reporte: Si un alumno vota positivamente y después cambia de opinión, su voto se actualiza. No se crea otro registro.
+• Los reportes cerrados no admiten interacciones nuevas: Consideraremos cerrados los estados SOLUCIONADO y RECHAZADO. No se podrán modificar, votar ni comentar.
+• Los alumnos no pueden modificar reportes que ya cambiaron de estado: La edición y eliminación por parte del alumno están disponibles únicamente mientras el reporte permanece en estado PENDIENTE.
+• No se permite votar en reportes privados: Aunque el alumno creador pueda visualizar su reporte privado, la votación está restringida exclusivamente a reportes públicos y abiertos.
+• La asignación de departamento actualiza automáticamente el estado inicial: Cuando un administrador asigna un departamento a un reporte en estado PENDIENTE, el sistema cambia automáticamente su estado a ASIGNADO.
+• Un reporte no puede marcarse como asignado sin un departamento responsable: El administrador debe vincular previamente un departamento al reporte antes de poder cambiar su estado a ASIGNADO.
+• Cada departamento gestiona únicamente sus reportes asignados: Un departamento solo puede consultar, comentar y cambiar el estado (ASIGNADO, SOLUCIONADO o RECHAZADO) de los reportes que le hayan sido delegados.
+• Cada usuario solo puede eliminar sus propios comentarios: Tanto alumnos como administradores y departamentos pueden borrar únicamente los comentarios que ellos mismos publicaron.
+• Las acciones relevantes generan notificaciones automáticas al autor: El alumno creador recibe una notificación cuando otro alumno vota o comenta en su reporte (excluyendo sus propias interacciones) y cuando un administrador o departamento lo asigna o cambia su estado.
+• La eliminación de entidades preserva la integridad de los datos relacionados: Al eliminar un reporte o un alumno se borran sus registros dependientes (votos, comentarios y notificaciones), mientras que al eliminar un departamento sus reportes y comentarios se conservan desvinculados (null). 
